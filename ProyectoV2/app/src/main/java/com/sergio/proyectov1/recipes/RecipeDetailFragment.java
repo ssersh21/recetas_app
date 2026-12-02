@@ -108,6 +108,7 @@ public class RecipeDetailFragment extends Fragment {
 
         setupFeedback(view);
         if (recipe != null) {
+            view.findViewById(R.id.btn_hands_free).setOnClickListener(v -> openHandsFree());
             showAuthorTagsAndUtensils(view);
             setupComments(view);
             setupOwnerMenu(toolbar);
@@ -118,6 +119,34 @@ public class RecipeDetailFragment extends Fragment {
                 getActivity().getSupportFragmentManager().popBackStack();
             }
         });
+    }
+
+    // ============================================================
+    // Manos libres
+    // ============================================================
+
+    private void openHandsFree() {
+        ArrayList<String> steps = new ArrayList<>();
+        if (recipe.getSource() != null && recipe.getSource().pasos != null) {
+            for (com.sergio.proyectov1.models.RecipeDto.Paso p : recipe.getSource().pasos) {
+                if (p.descripcion != null && !p.descripcion.trim().isEmpty()) steps.add(p.descripcion.trim());
+            }
+        } else if (recipe.getSteps() != null) {
+            for (String line : recipe.getSteps().split("\n")) {
+                String s = line.replaceFirst("^\\s*\\d+\\.\\s*", "").trim(); // quita "1. "
+                if (!s.isEmpty()) steps.add(s);
+            }
+        }
+        if (steps.isEmpty()) {
+            Toast.makeText(requireContext(), "Esta receta no tiene pasos", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        // Sirve tanto en la app del usuario como en la del administrador (otro contenedor)
+        int container = ((View) requireView().getParent()).getId();
+        getParentFragmentManager().beginTransaction()
+                .replace(container, HandsFreeFragment.newInstance(recipe.getTitle(), steps))
+                .addToBackStack(null)
+                .commit();
     }
 
     // ============================================================

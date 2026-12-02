@@ -200,6 +200,16 @@
                 android:textColor="@color/green_normal"
                 android:layout_marginBottom="8dp" />
 
+            <!-- Modo cocina: un paso a la vez, leído en voz alta y con comandos de voz -->
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btn_hands_free"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="12dp"
+                android:backgroundTint="@color/green_normal"
+                android:text="Cocinar con manos libres"
+                app:icon="@android:drawable/ic_btn_speak_now" />
+
             <TextView
                 android:id="@+id/tv_detail_steps"
                 android:layout_width="match_parent"
