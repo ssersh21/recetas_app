@@ -97,21 +97,14 @@ public class RecipeDetailFragment extends Fragment {
             tvIngredients.setText(recipe.getIngredients());
             tvSteps.setText(recipe.getSteps());
             
+            // Los valores los calcula el servidor con USDA (nombres en inglés guardados en la BD).
+            // Antes la app buscaba en USDA con el nombre en español y obtenía alimentos equivocados.
             if (recipe.getCalories() > 0) {
                 displayMacros();
             } else {
-                tvMacros.setText("Calculando información nutricional...");
-                calculateMacrosForRecipe();
+                tvMacros.setText("Información nutricional no disponible");
             }
         }
-
-        nutritionViewModel.getTotalNutrition().observe(getViewLifecycleOwner(), nutrition -> {
-            recipe.setCalories(nutrition.calories);
-            recipe.setProtein(nutrition.protein);
-            recipe.setFats(nutrition.fats);
-            recipe.setCarbs(nutrition.carbs);
-            displayMacros();
-        });
 
         setupFeedback(view);
         if (recipe != null) {

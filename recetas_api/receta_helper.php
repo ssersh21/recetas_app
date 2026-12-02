@@ -7,6 +7,7 @@
 
 require_once __DIR__ . '/unidades_helper.php';
 require_once __DIR__ . '/moderacion_helper.php';
+require_once __DIR__ . '/nutricion_helper.php';
 
 // Reglas de las etiquetas automáticas (valores por UNA porción)
 const SALUDABLE_KCAL_MAX = 500;
@@ -164,8 +165,16 @@ function guardarDetalleReceta(PDO $pdo, int $idReceta, array $data, array $gener
         if ($id > 0) $stmt->execute([$idReceta, $id]);
     }
 
-    // ---------- Etiquetas ----------
-    guardarEtiquetas($pdo, $idReceta, $etiquetas, $generales);
+    // ---------- Etiquetas del usuario ----------
+    // (las automáticas las pone actualizarNutricionYEtiquetas con la nutrición calculada aquí)
+    guardarEtiquetas($pdo, $idReceta, $etiquetas, [
+        'calorias_porcion' => null,
+        'proteinas_porcion' => null,
+        'tiempo_estimado' => $generales['tiempo_estimado'],
+    ]);
+
+    // ---------- Nutrición (USDA, en el servidor) y etiquetas automáticas ----------
+    actualizarNutricionYEtiquetas($pdo, $idReceta);
 }
 
 /** "Al gusto" permite cantidad 0; cualquier otra unidad necesita cantidad > 0. */

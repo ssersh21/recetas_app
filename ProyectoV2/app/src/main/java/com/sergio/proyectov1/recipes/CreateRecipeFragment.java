@@ -1058,22 +1058,12 @@ public class CreateRecipeFragment extends Fragment {
             }
             requestJson.put("etiquetas", jsonEtiquetas);
 
-            setSaving(true, "Calculando información nutricional...");
             Log.d("RECETA", "Dificultad: " + difficulty + " | ingredientes:\n" + ingredientsStr);
 
-            // 1) Nutrición por porción con USDA -> 2) subir imagen -> 3) enviar receta
-            requestJson.put("porciones", portions);
-            pendingRequest = requestJson;
-            boolean anyToCalculate = false;
-            for (NutritionViewModel.IngredientData d : nutritionInput) {
-                if (!d.isToTaste && d.quantity > 0) anyToCalculate = true;
-            }
-            if (anyToCalculate) {
-                nutritionViewModel.calculateTotalNutrition(nutritionInput);
-            } else {
-                pendingRequest = null;
-                uploadImageThenSend(requestJson);
-            }
+            // La nutrición (USDA) y las etiquetas automáticas las calcula el servidor al guardar,
+            // con el nombre en inglés de cada ingrediente guardado en la BD.
+            // 1) subir imagen (si hay una nueva) -> 2) enviar receta
+            uploadImageThenSend(requestJson);
         } catch (JSONException e) {
             setSaving(false, null);
             showToast("No se pudo preparar la receta");
