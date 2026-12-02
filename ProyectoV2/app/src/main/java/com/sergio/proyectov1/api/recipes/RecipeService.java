@@ -15,6 +15,25 @@ public interface RecipeService {
             @Query("buscar") String buscar
     );
 
+    /** Publicadas sin las del usuario X (el Inicio es para explorar recetas de otros). */
+    @GET("recetas.php")
+    Call<List<RecipeDto>> getRecipesExcludingAuthor(
+            @Query("buscar") String buscar,
+            @Query("excluir_autor") int excluirAutor
+    );
+
+    /** Recetas que el usuario guardó en favoritos. */
+    @GET("recetas.php")
+    Call<List<RecipeDto>> getSavedRecipes(
+            @Query("guardadas") int idUsuario
+    );
+
+    /** Todas las recetas del usuario (en cualquier estado): pestaña Crear. */
+    @GET("recetas.php")
+    Call<List<RecipeDto>> getRecipesByAuthor(
+            @Query("autor") int autor
+    );
+
     /** Públicas + las del usuario "yo" que no están publicadas (en revisión, rechazadas). */
     @GET("recetas.php")
     Call<List<RecipeDto>> getRecipesIncludingMine(

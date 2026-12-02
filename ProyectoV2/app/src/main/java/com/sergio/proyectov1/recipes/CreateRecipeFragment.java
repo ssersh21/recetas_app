@@ -1157,8 +1157,9 @@ public class CreateRecipeFragment extends Fragment {
             setSaving(false, null);
             showToast(message);
             if (!ok) return;
-            if (editing != null) {
-                // Volver al inicio (el detalle que estaba abierto ya tiene datos viejos)
+            // Volver a la lista de "Mis recetas" (se recarga sola). Al editar también se
+            // cierra el detalle que estaba abierto porque ya tiene datos viejos.
+            if (getParentFragmentManager().getBackStackEntryCount() > 0) {
                 getParentFragmentManager().popBackStack(null,
                         androidx.fragment.app.FragmentManager.POP_BACK_STACK_INCLUSIVE);
             } else {

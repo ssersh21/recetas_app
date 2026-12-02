@@ -49,6 +49,7 @@ public class HomeFragment extends Fragment implements RecipeAdapter.OnRecipeClic
     private final Handler handler = new Handler(Looper.getMainLooper());
     private Runnable pendingSearch;
     private List<Recipe> lastLoaded = new ArrayList<>();
+    private List<Recipe> savedLoaded = new ArrayList<>();
     private String currentQuery = "";
 
     public HomeFragment() {
@@ -77,6 +78,11 @@ public class HomeFragment extends Fragment implements RecipeAdapter.OnRecipeClic
         // Cuando llegan las recetas de la base de datos se muestran con los filtros activos
         recipeViewModel.getRecipes().observe(getViewLifecycleOwner(), recipes -> {
             lastLoaded = recipes == null ? new ArrayList<>() : recipes;
+            render();
+        });
+
+        recipeViewModel.getSavedRecipes().observe(getViewLifecycleOwner(), saved -> {
+            savedLoaded = saved == null ? new ArrayList<>() : saved;
             render();
         });
 
@@ -111,7 +117,9 @@ public class HomeFragment extends Fragment implements RecipeAdapter.OnRecipeClic
             ((Chip) chipFilters.getChildAt(i)).setOnCheckedChangeListener((b, checked) -> render());
         }
 
-        recipeViewModel.cargarRecetas("", com.sergio.proyectov1.api.ApiHelper.userId(requireContext()));
+        int me = com.sergio.proyectov1.api.ApiHelper.userId(requireContext());
+        recipeViewModel.cargarRecetasDeOtros("", me);
+        recipeViewModel.cargarGuardadas(me);
     }
 
     @Override
@@ -122,14 +130,16 @@ public class HomeFragment extends Fragment implements RecipeAdapter.OnRecipeClic
 
     private void search(String query) {
         currentQuery = query;
-        recipeViewModel.cargarRecetas(query, com.sergio.proyectov1.api.ApiHelper.userId(requireContext()));
+        recipeViewModel.cargarRecetasDeOtros(query, com.sergio.proyectov1.api.ApiHelper.userId(requireContext()));
     }
 
     @Override
     public void onResume() {
         super.onResume();
         if (recipeViewModel != null) {
-            recipeViewModel.cargarRecetas(currentQuery, com.sergio.proyectov1.api.ApiHelper.userId(requireContext()));
+            int me = com.sergio.proyectov1.api.ApiHelper.userId(requireContext());
+            recipeViewModel.cargarRecetasDeOtros(currentQuery, me);
+            recipeViewModel.cargarGuardadas(me);
         }
     }
 
@@ -201,16 +211,13 @@ public class HomeFragment extends Fragment implements RecipeAdapter.OnRecipeClic
      */
     private List<Category> buildCategories(List<Recipe> recipes) {
         List<Category> categories = new ArrayList<>();
+
+        // Favoritos del usuario (receta_guardada). Sus propias recetas NO salen en el
+        // Inicio: el servidor ya las excluye para que explore las de otros; están en "Crear".
+        if (!savedLoaded.isEmpty()) categories.add(new Category("Tus guardadas", new ArrayList<>(savedLoaded)));
         if (recipes == null || recipes.isEmpty()) return categories;
 
-        // Recetas del usuario (incluye las que están en revisión o no se publicaron);
-        // desde el detalle puede editarlas o eliminarlas
-        int me = com.sergio.proyectov1.api.ApiHelper.userId(requireContext());
-        List<Recipe> mine = new ArrayList<>();
-        for (Recipe r : recipes) if (me > 0 && r.getOwnerId() == me) mine.add(r);
-        if (!mine.isEmpty()) categories.add(new Category("Mis recetas", mine));
-
-        // Las demás secciones solo muestran recetas publicadas
+        // Solo recetas publicadas
         List<Recipe> published = new ArrayList<>();
         for (Recipe r : recipes) if (r.isPublished()) published.add(r);
         recipes = published;

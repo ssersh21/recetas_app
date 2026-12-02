@@ -31,6 +31,10 @@ try {
     // yo=X: además de las públicas, incluye las de ese usuario que no están publicadas
     // (en revisión, rechazadas, borrador) para que las vea en "Mis recetas"
     $yo = isset($_GET['yo']) ? (int)$_GET['yo'] : 0;
+    // excluir_autor=X: oculta las recetas de ese usuario (el Inicio es para explorar las de otros)
+    $excluirAutor = isset($_GET['excluir_autor']) ? (int)$_GET['excluir_autor'] : 0;
+    // guardadas=X: solo las recetas que X guardó en favoritos (receta_guardada)
+    $guardadas = isset($_GET['guardadas']) ? (int)$_GET['guardadas'] : 0;
 
     // Los reportes de los usuarios se guardan en reporte_receta (feedback_receta.php)
     $joinReporte = "LEFT JOIN reporte_receta rep ON rep.id_receta = r.id_receta";
@@ -75,6 +79,16 @@ try {
         } else {
             $sql .= " AND $publica";
         }
+    }
+
+    if ($excluirAutor > 0) {
+        $sql .= " AND r.id_usuario <> :excluir_autor";
+        $params[':excluir_autor'] = $excluirAutor;
+    }
+
+    if ($guardadas > 0) {
+        $sql .= " AND EXISTS (SELECT 1 FROM receta_guardada g WHERE g.id_receta = r.id_receta AND g.id_usuario = :guardadas)";
+        $params[':guardadas'] = $guardadas;
     }
 
     if ($idReceta > 0) {

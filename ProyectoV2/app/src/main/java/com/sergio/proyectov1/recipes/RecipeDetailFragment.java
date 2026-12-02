@@ -159,9 +159,43 @@ public class RecipeDetailFragment extends Fragment {
     // Editar / eliminar (solo el autor)
     // ============================================================
 
+    // Estrella de favoritos (recetas de otros usuarios)
+    @Nullable
+    private android.view.MenuItem saveItem;
+    private boolean saved = false;
+
+    private void setupSaveMenu(Toolbar toolbar) {
+        toolbar.inflateMenu(R.menu.recipe_viewer_menu);
+        saveItem = toolbar.getMenu().findItem(R.id.action_save_recipe);
+        showSaved(false);
+        toolbar.setOnMenuItemClickListener(item -> {
+            if (item.getItemId() != R.id.action_save_recipe) return false;
+            boolean target = !saved;
+            showSaved(target); // respuesta inmediata; se corrige si el servidor falla
+            feedbackStore.setSaved(recipe.getId(), target, (ok, message, feedback) -> {
+                if (!isAdded()) return;
+                if (feedback != null) applyFeedback(feedback);
+                else showSaved(!target);
+                Toast.makeText(requireContext(), message, Toast.LENGTH_SHORT).show();
+            });
+            return true;
+        });
+    }
+
+    private void showSaved(boolean value) {
+        saved = value;
+        if (saveItem == null) return;
+        saveItem.setIcon(value ? android.R.drawable.btn_star_big_on : android.R.drawable.btn_star_big_off);
+        saveItem.setTitle(value ? "Quitar de favoritos" : "Guardar en favoritos");
+    }
+
     private void setupOwnerMenu(Toolbar toolbar) {
         int me = ApiHelper.userId(requireContext());
-        if (recipe.getId() <= 0 || me <= 0 || recipe.getOwnerId() != me) return;
+        if (recipe.getId() <= 0 || me <= 0) return;
+        if (recipe.getOwnerId() != me) {
+            setupSaveMenu(toolbar);
+            return;
+        }
 
         toolbar.inflateMenu(R.menu.recipe_owner_menu);
         toolbar.setOnMenuItemClickListener(item -> {
@@ -364,6 +398,7 @@ public class RecipeDetailFragment extends Fragment {
     }
 
     private void applyFeedback(RecipeFeedbackStore.Feedback feedback) {
+        showSaved(feedback.saved);
         if (feedback.myRating > 0) rbRating.setRating(feedback.myRating);
         recipe.setRating(feedback.average, feedback.total);
         showAverage(feedback.average, feedback.total);

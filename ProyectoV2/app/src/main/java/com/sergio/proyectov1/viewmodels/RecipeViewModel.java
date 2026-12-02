@@ -34,6 +34,47 @@ public class RecipeViewModel extends ViewModel {
         error.setValue(null);
     }
 
+    private final MutableLiveData<List<Recipe>> savedRecipes = new MutableLiveData<>();
+
+    /** Recetas que el usuario guardó en favoritos. */
+    public LiveData<List<Recipe>> getSavedRecipes() {
+        return savedRecipes;
+    }
+
+    /** Inicio: recetas publicadas de OTROS usuarios (para que explore). */
+    public void cargarRecetasDeOtros(String texto, int idUsuario) {
+        repository.buscarRecetasDeOtros(texto, idUsuario, deliverTo(recipes));
+    }
+
+    public void cargarGuardadas(int idUsuario) {
+        if (idUsuario <= 0) return;
+        repository.recetasGuardadas(idUsuario, deliverTo(savedRecipes));
+    }
+
+    /** Pestaña Crear: todas las recetas del usuario, en cualquier estado. */
+    public void cargarMisRecetas(int idUsuario) {
+        if (idUsuario <= 0) return;
+        repository.misRecetas(idUsuario, deliverTo(recipes));
+    }
+
+    private Callback<List<RecipeDto>> deliverTo(MutableLiveData<List<Recipe>> target) {
+        return new Callback<List<RecipeDto>>() {
+            @Override
+            public void onResponse(Call<List<RecipeDto>> call, Response<List<RecipeDto>> response) {
+                if (response.isSuccessful() && response.body() != null) {
+                    target.setValue(RecipeMapper.toRecipes(response.body()));
+                } else {
+                    error.setValue("No se pudieron obtener las recetas");
+                }
+            }
+
+            @Override
+            public void onFailure(Call<List<RecipeDto>> call, Throwable t) {
+                error.setValue("Error de conexión: " + t.getMessage());
+            }
+        };
+    }
+
     /** @param texto texto a buscar en el nombre; "" trae todas (solo publicadas). */
     public void cargarRecetas(String texto) {
         cargarRecetas(texto, 0);

@@ -31,12 +31,14 @@ public final class RecipeFeedbackStore {
         public final boolean reported;
         public final double average;
         public final int total;
+        public final boolean saved;     // está en los favoritos del usuario
 
-        Feedback(int myRating, boolean reported, double average, int total) {
+        Feedback(int myRating, boolean reported, double average, int total, boolean saved) {
             this.myRating = myRating;
             this.reported = reported;
             this.average = average;
             this.total = total;
+            this.saved = saved;
         }
     }
 
@@ -71,6 +73,17 @@ public final class RecipeFeedbackStore {
         params.put("id_usuario", String.valueOf(userId));
         params.put("id_receta", String.valueOf(recipeId));
         params.put("calificacion", String.valueOf(Math.max(1, Math.min(5, stars))));
+        send(Request.Method.POST, URL, params, callback);
+    }
+
+    /** Agrega o quita la receta de los favoritos (tabla receta_guardada). */
+    public void setSaved(int recipeId, boolean saved, @NonNull Callback callback) {
+        int userId = currentUserId();
+        if (!valid(userId, recipeId, callback)) return;
+        Map<String, String> params = new HashMap<>();
+        params.put("accion", saved ? "guardar" : "quitar_guardada");
+        params.put("id_usuario", String.valueOf(userId));
+        params.put("id_receta", String.valueOf(recipeId));
         send(Request.Method.POST, URL, params, callback);
     }
 
@@ -126,7 +139,8 @@ public final class RecipeFeedbackStore {
                             json.optInt("calificacion", 0),
                             json.optBoolean("reportado", false),
                             json.optDouble("promedio", 0),
-                            json.optInt("total", 0))
+                            json.optInt("total", 0),
+                            json.optBoolean("guardada", false))
                     : null;
             callback.onResult(json.optBoolean("success", false),
                     json.optString("message", ""), feedback);

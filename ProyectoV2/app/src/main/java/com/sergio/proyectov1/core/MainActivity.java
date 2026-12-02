@@ -26,7 +26,8 @@ public class MainActivity extends AppCompatActivity {
     private BottomNavigationView navigation;
     private final HomeFragment homeFragment = new HomeFragment();
     private final StockListFragment pantryFragment = StockListFragment.newInstance(ListStore.PANTRY);
-    private final CreateRecipeFragment createRecipeFragment = new CreateRecipeFragment();
+    // Pestaña Crear: lista de mis recetas + botón flotante para crear una nueva
+    private final com.sergio.proyectov1.recipes.MyRecipesFragment myRecipesFragment = new com.sergio.proyectov1.recipes.MyRecipesFragment();
     private final PlanFragment planFragment = new PlanFragment();
     private final ProfileFragment profileFragment = new ProfileFragment();
 
@@ -77,7 +78,7 @@ public class MainActivity extends AppCompatActivity {
                 loadFragment(pantryFragment);
                 return true;
             } else if (itemId == R.id.nav_crear) {
-                loadFragment(createRecipeFragment);
+                loadFragment(myRecipesFragment);
                 return true;
             } else if (itemId == R.id.nav_plan) {
                 loadFragment(planFragment);

@@ -8,6 +8,9 @@
  * POST accion=calificar, id_usuario, id_receta, calificacion (1-5)
  *      Guarda o actualiza la calificación del usuario (una por usuario y receta).
  *
+ * POST accion=guardar | quitar_guardada, id_usuario, id_receta
+ *      Favoritos del usuario (tabla receta_guardada).
+ *
  * POST accion=reportar, id_usuario, id_receta, motivo
  *      Guarda el reporte (uno por usuario y receta).
  */
@@ -44,9 +47,14 @@ function estadoFeedback(PDO $pdo, int $idUsuario, int $idReceta): array
     $stmt->execute([$idReceta]);
     $resumen = $stmt->fetch();
 
+    $stmt = $pdo->prepare("SELECT 1 FROM receta_guardada WHERE id_usuario = ? AND id_receta = ?");
+    $stmt->execute([$idUsuario, $idReceta]);
+    $guardada = (bool)$stmt->fetchColumn();
+
     return [
         "calificacion" => $propia,
         "reportado" => $reportado,
+        "guardada" => $guardada,
         "promedio" => round((float)$resumen["promedio"], 1),
         "total" => (int)$resumen["total"]
     ];
@@ -86,6 +94,20 @@ try {
 
         responderJson(200, ["success" => true, "message" => "Calificación guardada"]
             + estadoFeedback($pdo, $idUsuario, $idReceta));
+    }
+
+    // Favoritos (tabla receta_guardada)
+    if ($accion === "guardar" || $accion === "quitar_guardada") {
+        if ($accion === "guardar") {
+            $pdo->prepare("INSERT IGNORE INTO receta_guardada (id_usuario, id_receta) VALUES (?, ?)")
+                ->execute([$idUsuario, $idReceta]);
+            $mensaje = "Receta guardada en tus favoritos";
+        } else {
+            $pdo->prepare("DELETE FROM receta_guardada WHERE id_usuario = ? AND id_receta = ?")
+                ->execute([$idUsuario, $idReceta]);
+            $mensaje = "Receta quitada de tus favoritos";
+        }
+        responderJson(200, ["success" => true, "message" => $mensaje] + estadoFeedback($pdo, $idUsuario, $idReceta));
     }
 
     if ($accion === "reportar") {

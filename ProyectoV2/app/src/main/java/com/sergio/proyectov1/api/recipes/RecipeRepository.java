@@ -24,4 +24,18 @@ public class RecipeRepository {
         if (yo > 0) service.getRecipesIncludingMine(texto, yo).enqueue(callback);
         else service.getRecipes(texto).enqueue(callback);
     }
+
+    /** Publicadas de otros usuarios (sin las del usuario idUsuario). */
+    public void buscarRecetasDeOtros(String texto, int idUsuario, Callback<List<RecipeDto>> callback) {
+        if (idUsuario > 0) service.getRecipesExcludingAuthor(texto, idUsuario).enqueue(callback);
+        else service.getRecipes(texto).enqueue(callback);
+    }
+
+    public void recetasGuardadas(int idUsuario, Callback<List<RecipeDto>> callback) {
+        service.getSavedRecipes(idUsuario).enqueue(callback);
+    }
+
+    public void misRecetas(int idUsuario, Callback<List<RecipeDto>> callback) {
+        service.getRecipesByAuthor(idUsuario).enqueue(callback);
+    }
 }
