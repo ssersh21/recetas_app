@@ -13,9 +13,21 @@ recetas_api/   API PHP que usa la app (va dentro de htdocs de XAMPP)
 En phpMyAdmin (o con la consola de MySQL), ejecutar en este orden:
 
 1. `recetas_api/sql/00_esquema.sql`: crea `db_recetas` con todas las tablas, la función `unidad_permitida` y los triggers.
-2. `recetas_api/sql/00_catalogos.sql`: ingredientes, especias, utensilios y medidas por alimento.
+2. `recetas_api/sql/00_catalogos.sql`: ingredientes (con su nombre en inglés para USDA), especias, utensilios, medidas por alimento y la información nutricional ya descargada de USDA.
 
-Los scripts `01_` a `07_` son las migraciones que se aplicaron a una BD ya existente; no hace falta ejecutarlos si se usan los `00_`. Si ya tienes la BD de antes, ejecuta solo los que te falten, en orden.
+Los scripts `01_` a `10_` son las migraciones que se aplicaron a una BD ya existente; no hace falta ejecutarlos si se usan los `00_`. Si ya tienes la BD de antes, ejecuta solo los que te falten, en orden. Después de `08_` y `08b_` corre:
+
+```
+C:\xampp\php\php.exe recetas_api\sql\09_cargar_nutricion_usda.php
+```
+
+Ese script descarga de USDA la nutrición de cada ingrediente y recalcula las calorías y etiquetas de todas las recetas.
+
+### Nutrición y etiquetas automáticas
+
+El **servidor** calcula las calorías y macros por porción al guardar cada receta, con USDA FoodData Central. USDA está en inglés, por eso cada ingrediente guarda su nombre en inglés (`ingrediente.nombre_usda`) y su peso por pieza y por taza. Con esos valores pone solo las etiquetas **Saludable** (≤ 500 kcal por porción), **Alta en proteína** (≥ 20 g) y **Rápida** (≤ 30 min). Para un ingrediente nuevo, llena su `nombre_usda` (en inglés, como aparece en https://fdc.nal.usda.gov) y corre el script `09_`.
+
+El servidor necesita `USDA_API_KEY` en `recetas_api/config.local.php` (ver `config.example.php`).
 
 Las imágenes de las recetas se guardan en `recetas_api/uploads/` (no se suben a Git; esa carpeta no ejecuta código).
 

@@ -6,9 +6,11 @@ import java.io.Serializable;
 public class PlannedMeal implements Serializable {
     private final int recipeId;
     private final String title;
-    private final double calories; // por porción
+    private final double calories; // de las porciones planeadas (porción × porciones)
     private String time;           // "HH:MM" o null
     private boolean cooked;
+    private double portions = 1;
+    private double protein, carbs, fats; // de las porciones planeadas
 
     public PlannedMeal(int recipeId, String title, double calories) {
         this.recipeId = recipeId;
@@ -25,4 +27,16 @@ public class PlannedMeal implements Serializable {
 
     public boolean isCooked() { return cooked; }
     public void setCooked(boolean cooked) { this.cooked = cooked; }
+
+    public double getPortions() { return portions; }
+    public double getProtein() { return protein; }
+    public double getCarbs() { return carbs; }
+    public double getFats() { return fats; }
+
+    public void setNutrition(double portions, double protein, double carbs, double fats) {
+        this.portions = portions <= 0 ? 1 : portions;
+        this.protein = protein;
+        this.carbs = carbs;
+        this.fats = fats;
+    }
 }

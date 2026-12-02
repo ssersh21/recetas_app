@@ -39,6 +39,12 @@ function filaPlan(array $f): array
         "id_receta" => (int)$f['id_receta'],
         "receta" => $f['receta'],
         "calorias_porcion" => $f['calorias_porcion'] === null ? 0.0 : (float)$f['calorias_porcion'],
+        // Porciones planeadas (las sugiere generar_plan.php) y macros ya multiplicados por ellas
+        "porciones" => (float)$f['porciones'],
+        "calorias" => round((float)$f['calorias_porcion'] * (float)$f['porciones'], 1),
+        "proteinas" => round((float)$f['proteinas_porcion'] * (float)$f['porciones'], 1),
+        "carbohidratos" => round((float)$f['carbohidratos_porcion'] * (float)$f['porciones'], 1),
+        "grasas" => round((float)$f['grasas_porcion'] * (float)$f['porciones'], 1),
         "cocinada" => (bool)$f['cocinada']
     ];
 }
@@ -58,7 +64,8 @@ try {
 
     $select = "
         SELECT p.id_plan, p.fecha, p.tiempo, p.hora, p.id_receta, r.nombre AS receta,
-               r.calorias_porcion, p.cocinada
+               r.calorias_porcion, r.proteinas_porcion, r.carbohidratos_porcion, r.grasas_porcion,
+               p.porciones, p.cocinada
         FROM plan_comida p
         JOIN receta r ON r.id_receta = p.id_receta
     ";
@@ -106,7 +113,7 @@ try {
         $stmt = $pdo->prepare("
             INSERT INTO plan_comida (id_usuario, fecha, tiempo, hora, id_receta, cocinada)
             VALUES (?, ?, ?, ?, ?, 0)
-            ON DUPLICATE KEY UPDATE id_receta = VALUES(id_receta), hora = VALUES(hora), cocinada = 0
+            ON DUPLICATE KEY UPDATE id_receta = VALUES(id_receta), hora = VALUES(hora), cocinada = 0, porciones = 1.0
         ");
         $stmt->execute([$idUsuario, $fecha, $tiempo, $hora === '' ? null : $hora, $idReceta]);
         responderJson(200, ["success" => true, "message" => "Receta agregada al plan"]);

@@ -70,6 +70,16 @@
                 app:trackColor="@color/green_light_2"
                 app:trackCornerRadius="4dp" />
 
+            <!-- Generador de dietas: arma el día completo según tu meta, alergias y alacena -->
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btn_generate_plan"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="12dp"
+                android:backgroundTint="@color/green_normal"
+                android:text="Generar plan del día"
+                app:icon="@android:drawable/ic_menu_today" />
+
             <LinearLayout
                 android:id="@+id/container_slots"
                 android:layout_width="match_parent"

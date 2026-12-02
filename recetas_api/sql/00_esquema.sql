@@ -142,6 +142,9 @@ DROP TABLE IF EXISTS `ingrediente`;
 CREATE TABLE `ingrediente` (
   `id_ingrediente` int(11) NOT NULL AUTO_INCREMENT,
   `nombre` varchar(100) NOT NULL,
+  `nombre_usda` varchar(120) DEFAULT NULL,
+  `gramos_por_pieza` decimal(7,2) DEFAULT NULL,
+  `gramos_por_taza` decimal(7,2) DEFAULT NULL,
   PRIMARY KEY (`id_ingrediente`),
   UNIQUE KEY `nombre` (`nombre`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
@@ -208,6 +211,22 @@ CREATE TABLE `notificacion` (
   CONSTRAINT `fk_notificacion_usuario` FOREIGN KEY (`id_usuario`) REFERENCES `usuario` (`id_usuario`) ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
+DROP TABLE IF EXISTS `nutricion_ingrediente`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8 */;
+CREATE TABLE `nutricion_ingrediente` (
+  `id_ingrediente` int(11) NOT NULL,
+  `fdc_id` int(11) DEFAULT NULL,
+  `descripcion_usda` varchar(255) DEFAULT NULL,
+  `kcal` decimal(8,2) NOT NULL DEFAULT 0.00,
+  `proteina` decimal(8,2) NOT NULL DEFAULT 0.00,
+  `carbohidratos` decimal(8,2) NOT NULL DEFAULT 0.00,
+  `grasa` decimal(8,2) NOT NULL DEFAULT 0.00,
+  `fecha` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
+  PRIMARY KEY (`id_ingrediente`),
+  CONSTRAINT `fk_nutricion_ingrediente` FOREIGN KEY (`id_ingrediente`) REFERENCES `ingrediente` (`id_ingrediente`) ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
 DROP TABLE IF EXISTS `paso`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!40101 SET character_set_client = utf8 */;
@@ -221,23 +240,32 @@ CREATE TABLE `paso` (
   CONSTRAINT `paso_ibfk_1` FOREIGN KEY (`id_receta`) REFERENCES `receta` (`id_receta`) ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
-DROP TABLE IF EXISTS `perfil`;
+DROP TABLE IF EXISTS `perfil_usuario`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!40101 SET character_set_client = utf8 */;
-CREATE TABLE `perfil` (
+CREATE TABLE `perfil_usuario` (
   `id_perfil` int(11) NOT NULL AUTO_INCREMENT,
   `id_usuario` int(11) NOT NULL,
-  `edad` tinyint(3) unsigned DEFAULT NULL,
-  `peso` decimal(5,2) DEFAULT NULL,
-  `altura` decimal(5,2) DEFAULT NULL,
-  `sexo` enum('masculino','femenino') DEFAULT NULL,
-  `actividad_fisica` enum('poco_nada','ligera','moderada','intensa') DEFAULT NULL,
-  `nivel_cocina` enum('principiante','intermedio','avanzado') DEFAULT 'principiante',
-  `tiempo_disponible` enum('rapido','medio','largo') DEFAULT 'medio',
-  `objetivo` enum('bajar_peso','ganar_musculo','comer_saludable','explorador') DEFAULT 'explorador',
+  `nombre` varchar(120) DEFAULT NULL,
+  `edad` int(11) DEFAULT 0,
+  `peso` decimal(6,2) DEFAULT 0.00,
+  `altura` decimal(6,2) DEFAULT 0.00,
+  `sexo` varchar(20) DEFAULT 'Hombre',
+  `nivel_actividad` varchar(100) DEFAULT NULL,
+  `indice_actividad` int(11) DEFAULT 0,
+  `objetivo` varchar(100) DEFAULT NULL,
+  `indice_meta` int(11) DEFAULT 0,
+  `nivel_cocina` varchar(50) DEFAULT NULL,
+  `tiempo_disponible` int(11) DEFAULT 0,
+  `tiempos_comida` int(11) DEFAULT 3,
+  `tmb` decimal(8,2) DEFAULT 0.00,
+  `tdee` decimal(8,2) DEFAULT 0.00,
+  `calorias_diarias` decimal(8,2) DEFAULT 0.00,
+  `alergias` text DEFAULT NULL,
+  `aversiones` text DEFAULT NULL,
+  `fecha_actualizacion` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
   PRIMARY KEY (`id_perfil`),
-  UNIQUE KEY `id_usuario` (`id_usuario`),
-  CONSTRAINT `perfil_ibfk_1` FOREIGN KEY (`id_usuario`) REFERENCES `usuario` (`id_usuario`) ON DELETE CASCADE ON UPDATE CASCADE
+  UNIQUE KEY `id_usuario` (`id_usuario`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 DROP TABLE IF EXISTS `plan_comida`;
@@ -251,6 +279,7 @@ CREATE TABLE `plan_comida` (
   `hora` time DEFAULT NULL,
   `id_receta` int(11) NOT NULL,
   `cocinada` tinyint(1) NOT NULL DEFAULT 0,
+  `porciones` decimal(3,1) NOT NULL DEFAULT 1.0,
   PRIMARY KEY (`id_plan`),
   UNIQUE KEY `uq_plan_tiempo` (`id_usuario`,`fecha`,`tiempo`),
   KEY `idx_plan_receta` (`id_receta`),

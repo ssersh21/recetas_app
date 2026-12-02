@@ -66,10 +66,13 @@ public class PlanStore {
                         Map<String, PlannedMeal> day = new HashMap<>();
                         for (int i = 0; i < array.length(); i++) {
                             JSONObject o = array.getJSONObject(i);
+                            // "calorias" ya viene multiplicado por las porciones planeadas
                             PlannedMeal meal = new PlannedMeal(o.getInt("id_receta"), o.getString("receta"),
-                                    o.optDouble("calorias_porcion", 0));
+                                    o.optDouble("calorias", o.optDouble("calorias_porcion", 0)));
                             meal.setTime(o.isNull("hora") ? null : o.optString("hora"));
                             meal.setCooked(o.optBoolean("cocinada"));
+                            meal.setNutrition(o.optDouble("porciones", 1), o.optDouble("proteinas", 0),
+                                    o.optDouble("carbohidratos", 0), o.optDouble("grasas", 0));
                             day.put(o.getString("tiempo"), meal);
                         }
                         callback.onResult(day, null);
@@ -84,6 +87,30 @@ public class PlanStore {
         p.put("id_receta", String.valueOf(recipeId));
         if (time != null) p.put("hora", time);
         post(p, callback);
+    }
+
+    /**
+     * Generador de dietas (generar_plan.php): arma el día completo, o solo un tiempo de
+     * comida si slot != null, según la meta de calorías, alergias, gustos, nivel y alacena.
+     */
+    public void generate(String date, @Nullable String slot, com.sergio.proyectov1.models.UserProfile profile,
+                         @NonNull ResultCallback callback) {
+        Map<String, String> p = new HashMap<>();
+        p.put("id_usuario", String.valueOf(userId()));
+        p.put("fecha", date);
+        if (slot != null) p.put("tiempo", slot);
+        p.put("calorias", String.valueOf(Math.round(profile.getDailyCalorieTarget())));
+        p.put("tiempos", String.valueOf(profile.getMealTimes()));
+        p.put("peso", String.valueOf(profile.getWeight()));
+        p.put("objetivo", profile.getGoal() != null ? profile.getGoal() : "");
+        p.put("nivel_cocina", profile.getCookingLevel() != null ? profile.getCookingLevel() : "");
+        p.put("alergias", new JSONArray(profile.getAllergies()).toString());
+        p.put("aversiones", new JSONArray(profile.getDislikes()).toString());
+        if (userId() <= 0) {
+            callback.onResult(false, "Inicia sesión para usar tu plan");
+            return;
+        }
+        ApiHelper.post(context, "generar_plan.php", p, (ok, message, body) -> callback.onResult(ok, message));
     }
 
     public void remove(String date, String slot, @NonNull ResultCallback callback) {

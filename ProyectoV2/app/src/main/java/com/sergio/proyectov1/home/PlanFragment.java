@@ -90,6 +90,21 @@ public class PlanFragment extends Fragment {
             if (getActivity() instanceof MainActivity) ((MainActivity) getActivity()).goToProfile();
         });
 
+        // Generador de dietas: arma el día completo (si ya había recetas, pregunta antes)
+        btnGenerate = view.findViewById(R.id.btn_generate_plan);
+        btnGenerate.setOnClickListener(v -> {
+            if (lastDay != null && !lastDay.isEmpty()) {
+                new MaterialAlertDialogBuilder(requireContext())
+                        .setTitle("¿Generar un plan nuevo?")
+                        .setMessage("Se reemplazarán las recetas que ya tienes en este día.")
+                        .setNegativeButton("Cancelar", null)
+                        .setPositiveButton("Generar", (d, w) -> generate(null))
+                        .show();
+            } else {
+                generate(null);
+            }
+        });
+
         CalendarView calendar = view.findViewById(R.id.calendar_plan);
         Calendar today = Calendar.getInstance();
         selectedDate = key(today.get(Calendar.YEAR), today.get(Calendar.MONTH), today.get(Calendar.DAY_OF_MONTH));
@@ -145,17 +160,52 @@ public class PlanFragment extends Fragment {
         });
     }
 
+    // ------------------------------------------------------------------ Generador de dietas
+
+    private MaterialButton btnGenerate;
+    @Nullable
+    private Map<String, PlannedMeal> lastDay;
+
+    /** @param slot null = todo el día; un tiempo = solo esa comida (las demás no cambian). */
+    private void generate(@Nullable String slot) {
+        if (profile == null || profile.getDailyCalorieTarget() <= 0) {
+            Toast.makeText(requireContext(), "Completa tu perfil para calcular tu meta de calorías",
+                    Toast.LENGTH_LONG).show();
+            return;
+        }
+        btnGenerate.setEnabled(false);
+        btnGenerate.setText(slot == null ? "Generando..." : "Buscando otra receta...");
+        String date = selectedDate;
+        planStore.generate(date, slot, profile, (ok, message) -> {
+            if (!isAdded()) return;
+            btnGenerate.setEnabled(true);
+            btnGenerate.setText("Generar plan del día");
+            Toast.makeText(requireContext(), message, Toast.LENGTH_LONG).show();
+            if (date.equals(selectedDate)) renderDay();
+        });
+    }
+
+    /** Proteína mínima diaria (OMS): 0.8 g/kg; 1.6 g/kg si el objetivo es ganar músculo. */
+    private double minimumProtein() {
+        if (profile == null || profile.getWeight() <= 0) return 0;
+        String goal = profile.getGoal() == null ? "" : profile.getGoal().toLowerCase(Locale.ROOT);
+        return profile.getWeight() * (goal.contains("scul") ? 1.6 : 0.8);
+    }
+
     private void showDay(Map<String, PlannedMeal> day) {
+        lastDay = day;
         slotsContainer.removeAllViews();
-        double total = 0;
+        double total = 0, protein = 0, carbs = 0, fats = 0;
         LayoutInflater inflater = LayoutInflater.from(requireContext());
 
         for (String slot : PlanStore.slots(profile.getMealTimes())) {
             View row = inflater.inflate(R.layout.item_meal_slot, slotsContainer, false);
             ((TextView) row.findViewById(R.id.tv_slot_name)).setText(slot);
             TextView tvRecipe = row.findViewById(R.id.tv_slot_recipe);
+            TextView tvMacros = row.findViewById(R.id.tv_slot_macros);
             MaterialButton btnPick = row.findViewById(R.id.btn_slot_pick);
             View btnRemove = row.findViewById(R.id.btn_slot_remove);
+            row.findViewById(R.id.btn_slot_regenerate).setOnClickListener(v -> generate(slot));
 
             PlannedMeal meal = day.get(slot);
             if (meal == null) {
@@ -164,6 +214,16 @@ public class PlanFragment extends Fragment {
                 btnRemove.setVisibility(View.GONE);
             } else {
                 total += meal.getCalories();
+                protein += meal.getProtein();
+                carbs += meal.getCarbs();
+                fats += meal.getFats();
+                if (meal.getCalories() > 0) {
+                    String portions = meal.getPortions() == 1 ? "1 porción"
+                            : com.sergio.proyectov1.models.RecipeMapper.formatQuantity(meal.getPortions()) + " porciones";
+                    tvMacros.setText(String.format(Locale.getDefault(), "%s · P %.0f g · C %.0f g · G %.0f g",
+                            portions, meal.getProtein(), meal.getCarbs(), meal.getFats()));
+                    tvMacros.setVisibility(View.VISIBLE);
+                }
                 StringBuilder text = new StringBuilder();
                 if (meal.isCooked()) text.append("✓ ");
                 if (meal.getTime() != null) text.append(meal.getTime()).append(" · ");
@@ -195,10 +255,20 @@ public class PlanFragment extends Fragment {
         }
 
         double goal = profile.getDailyCalorieTarget();
+        double minProtein = minimumProtein();
         tvSummary.setVisibility(View.VISIBLE);
         progress.setVisibility(goal > 0 ? View.VISIBLE : View.GONE);
-        tvSummary.setText(String.format(Locale.getDefault(),
-                "Planeado: %.0f de %.0f kcal", total, goal));
+        // Resumen nutricional del día (propuesta: calorías, proteínas, carbohidratos y grasas)
+        String summary = String.format(Locale.getDefault(), "Planeado: %.0f de %.0f kcal", total, goal);
+        if (total > 0) {
+            summary += String.format(Locale.getDefault(), "\nProteína: %.0f g", protein);
+            if (minProtein > 0) {
+                summary += String.format(Locale.getDefault(), " (mínimo %.0f g%s)", minProtein,
+                        protein >= minProtein ? " ✓" : ", te falta");
+            }
+            summary += String.format(Locale.getDefault(), " · Carbohidratos: %.0f g · Grasas: %.0f g", carbs, fats);
+        }
+        tvSummary.setText(summary);
         if (goal > 0) {
             progress.setMax((int) goal);
             progress.setProgressCompat((int) Math.min(total, goal), true);
