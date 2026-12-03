@@ -9,7 +9,7 @@ import retrofit2.converter.gson.GsonConverterFactory;
  */
 public class IngredientApiClient {
 
-    // Se define en local.properties (API_BASE_URL)
+    // Ver ServerConfig
     private static final String BASE_URL = com.sergio.proyectov1.api.VolleySingleton.BASE_URL;
 
     private static Retrofit retrofit;

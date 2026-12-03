@@ -52,12 +52,11 @@ La conexión está en `recetas_api/conexion.php` (por defecto `root` sin contras
 Agrega estas líneas a `ProyectoV2/local.properties` (ese archivo no se sube a Git):
 
 ```
-API_BASE_URL=http://TU_IP_LOCAL/recetas_api/
 USDA_API_KEY=tu_clave_de_api.data.gov
 ```
 
-- Desde el emulador usa `http://10.0.2.2/recetas_api/` (es el valor por defecto).
-- Desde un celular físico usa la IP de tu computadora en la red (`ipconfig`).
+- La IP del servidor no se configura: el emulador usa `10.0.2.2` y en un celular se usa la IP que Gradle detecta al compilar. Si cambia la red, vuelve a instalar la app.
+- Si la IP detectada no es la correcta (VPN, varias redes), fíjala con `API_BASE_URL=http://TU_IP/recetas_api/`. Es la IP de la computadora, no la del celular.
 - La clave de USDA se obtiene gratis en https://api.data.gov/signup/. Si no la pones, se usa `DEMO_KEY`, que tiene un límite de consultas muy bajo.
 
 ## Moderación de imágenes (Google Cloud Vision SafeSearch)

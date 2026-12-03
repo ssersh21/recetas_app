@@ -9,8 +9,8 @@ import com.android.volley.toolbox.Volley;
 
 public class VolleySingleton {
 
-    // Se define en local.properties (API_BASE_URL)
-    public static final String BASE_URL = com.sergio.proyectov1.BuildConfig.API_BASE_URL;
+    // Emulador: 10.0.2.2; celular: IP detectada al compilar (ver ServerConfig)
+    public static final String BASE_URL = ServerConfig.baseUrl();
 
     private static VolleySingleton instance;
     private RequestQueue requestQueue;
