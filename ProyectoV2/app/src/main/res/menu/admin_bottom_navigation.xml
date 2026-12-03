@@ -3,22 +3,22 @@
 
     <item
         android:id="@+id/nav_admin_reported"
-        android:icon="@android:drawable/ic_dialog_alert"
-        android:title="Reportadas (≥5)"/>
+        android:icon="@drawable/ic_flag"
+        android:title="Reportadas"/>
 
     <item
         android:id="@+id/nav_admin_moderation"
-        android:icon="@android:drawable/ic_menu_gallery"
+        android:icon="@drawable/ic_image"
         android:title="Imágenes"/>
 
     <item
         android:id="@+id/nav_admin_all_recipes"
-        android:icon="@android:drawable/ic_menu_agenda"
-        android:title="Gestión Recetas"/>
+        android:icon="@drawable/ic_restaurant"
+        android:title="Recetas"/>
 
     <item
         android:id="@+id/nav_admin_profile"
-        android:icon="@android:drawable/ic_menu_myplaces"
-        android:title="Perfil Admin"/>
+        android:icon="@drawable/ic_person"
+        android:title="Perfil"/>
 
 </menu>

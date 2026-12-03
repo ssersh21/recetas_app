@@ -5,10 +5,12 @@
     android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:background="@color/green_normal"
     tools:context=".MainActivity">
 
     <FrameLayout
         android:id="@+id/frame_container"
+        android:background="@color/gris_claro"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:layout_above="@id/bottom_navegation"
@@ -21,7 +23,7 @@
         android:layout_alignParentBottom="true"
         android:elevation="8dp"
         app:menu="@menu/bottom_navegation"
-        app:labelVisibilityMode="selected"
+        app:labelVisibilityMode="labeled"
         style="@style/BottomNavegation"
         />
 </RelativeLayout>

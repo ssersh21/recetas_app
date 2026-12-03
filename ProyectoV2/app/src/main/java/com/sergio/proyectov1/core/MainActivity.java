@@ -11,7 +11,6 @@ import com.sergio.proyectov1.R;
 import android.os.Bundle;
 import android.view.MenuItem;
 
-import androidx.activity.EdgeToEdge;
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.fragment.app.Fragment;
@@ -34,10 +33,11 @@ public class MainActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        EdgeToEdge.enable(this);
+        ScreenInsets.enable(this);
         setContentView(R.layout.activity_main);
 
         navigation = findViewById(R.id.bottom_navegation);
+        ScreenInsets.apply(findViewById(R.id.main), navigation);
         navigation.setOnItemSelectedListener(mOnNavigationItemSelectedListener);
 
         if (savedInstanceState != null) return; // Android restaura el fragmento visible

@@ -14,6 +14,7 @@ import com.google.android.material.navigation.NavigationBarView;
 import com.sergio.proyectov1.R;
 import com.sergio.proyectov1.api.ApiHelper;
 import com.sergio.proyectov1.core.NotificationsChecker;
+import com.sergio.proyectov1.core.ScreenInsets;
 
 import org.json.JSONArray;
 
@@ -29,9 +30,11 @@ public class AdminMainActivity extends AppCompatActivity implements AdminModerat
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        ScreenInsets.enable(this);
         setContentView(R.layout.activity_admin_main);
 
         navigation = findViewById(R.id.admin_bottom_navigation);
+        ScreenInsets.apply(findViewById(R.id.admin_main), navigation);
         navigation.setOnItemSelectedListener(mOnNavigationItemSelectedListener);
 
         if (savedInstanceState == null) {

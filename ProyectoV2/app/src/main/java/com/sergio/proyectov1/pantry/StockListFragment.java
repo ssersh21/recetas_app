@@ -87,7 +87,7 @@ public class StockListFragment extends Fragment implements StockAdapter.Listener
         Toolbar toolbar = view.findViewById(R.id.stock_toolbar);
         toolbar.setTitle(shopping ? "Lista de compras" : "Mi alacena");
         if (shopping) {
-            toolbar.setNavigationIcon(androidx.appcompat.R.drawable.abc_ic_ab_back_material);
+            toolbar.setNavigationIcon(R.drawable.ic_arrow_back);
             toolbar.setNavigationContentDescription("Volver");
             toolbar.setNavigationOnClickListener(v -> requireActivity().getSupportFragmentManager().popBackStack());
         } else {

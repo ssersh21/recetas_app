@@ -1,22 +1,56 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
-    <!-- Base application theme. -->
-    <style name="Base.Theme.ProyectoV1" parent="Theme.Material3.DayNight.NoActionBar">
-
+    <!-- Siempre claro: la app no tiene versión para modo oscuro -->
+    <style name="Theme.ProyectoV1" parent="Theme.Material3.Light.NoActionBar">
+        <item name="elevationOverlayEnabled">false</item>
         <item name="colorPrimary">@color/green_normal</item>
-        <item name="colorPrimaryVariant">@color/green_dark</item>
         <item name="colorOnPrimary">@color/white</item>
-        <!-- Customize your light theme here. -->
-        <!-- <item name="colorPrimary">@color/my_light_primary</item> -->
+        <item name="colorPrimaryContainer">@color/green_light_2</item>
+        <item name="colorOnPrimaryContainer">@color/green_dark</item>
+        <item name="colorSecondary">@color/green_dark</item>
+        <item name="colorOnSecondary">@color/white</item>
+        <item name="colorSecondaryContainer">@color/green_light_2</item>
+        <item name="colorOnSecondaryContainer">@color/green_dark</item>
+        <item name="colorTertiary">@color/naranja</item>
+        <item name="colorOnTertiary">@color/sobre_naranja</item>
+        <item name="colorTertiaryContainer">@color/naranja</item>
+        <item name="colorOnTertiaryContainer">@color/sobre_naranja</item>
+        <item name="colorError">@color/rojo</item>
+        <item name="colorOnError">@color/white</item>
+        <item name="android:colorBackground">@color/gris_claro</item>
+        <item name="colorOnBackground">@color/gris_obscuro</item>
+        <item name="colorSurface">@color/white</item>
+        <item name="colorOnSurface">@color/gris_obscuro</item>
+        <item name="colorSurfaceVariant">@color/green_light_2</item>
+        <item name="colorOnSurfaceVariant">@color/gris</item>
+        <item name="colorSurfaceContainerLowest">@color/white</item>
+        <item name="colorSurfaceContainerLow">@color/white</item>
+        <item name="colorSurfaceContainer">@color/white</item>
+        <item name="colorSurfaceContainerHigh">@color/white</item>
+        <item name="colorSurfaceContainerHighest">@color/white</item>
+        <item name="colorOutline">@color/gris</item>
+        <item name="colorOutlineVariant">@color/borde</item>
+        <item name="android:textColorPrimary">@color/gris_obscuro</item>
+        <item name="android:textColorSecondary">@color/gris</item>
+        <item name="android:textColorHint">@color/gris</item>
+        <item name="colorControlNormal">@color/gris</item>
+        <item name="colorControlActivated">@color/green_normal</item>
+        <item name="android:statusBarColor" tools:ignore="Deprecated">@android:color/transparent</item>
     </style>
+
+    <style name="Theme.ProyectoV1.App" parent="Theme.ProyectoV1" />
 
     <style name="BottomNavegation">
-        <item name="android:background">@color/green_dark</item>
-        <item name="itemIconTint">@color/green_light_2</item>
-        <item name="itemTextColor">@color/green_light_2</item>
-
+        <item name="android:background">@color/white</item>
+        <item name="itemIconTint">@color/nav_item</item>
+        <item name="itemTextColor">@color/nav_item</item>
     </style>
 
-    <style name="Theme.ProyectoV1" parent="Base.Theme.ProyectoV1" />
+    <!-- Botón flotante naranja para la acción principal -->
+    <style name="Widget.App.FabNaranja" parent="Widget.Material3.ExtendedFloatingActionButton.Icon.Primary">
+        <item name="backgroundTint">@color/naranja</item>
+        <item name="android:textColor">@color/sobre_naranja</item>
+        <item name="iconTint">@color/sobre_naranja</item>
+    </style>
 
     <style name="ShapeAppearance.App.Circle" parent="">
         <item name="cornerSize">50%</item>

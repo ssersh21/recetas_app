@@ -19,14 +19,14 @@
             android:layout_height="wrap_content"
             android:textStyle="bold"
             android:textSize="14sp"
-            android:textColor="@color/black" />
+            android:textColor="@color/gris_obscuro" />
 
         <TextView
             android:id="@+id/tv_comment_text"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:textSize="15sp"
-            android:textColor="@color/black"
+            android:textColor="@color/gris_obscuro"
             android:layout_marginTop="2dp" />
 
         <TextView
@@ -42,7 +42,7 @@
         android:id="@+id/btn_delete_comment"
         android:layout_width="40dp"
         android:layout_height="40dp"
-        android:src="@android:drawable/ic_menu_delete"
+        android:src="@drawable/ic_delete"
         app:tint="@color/gris"
         android:background="?attr/selectableItemBackgroundBorderless"
         android:contentDescription="Borrar mi comentario"

@@ -3,7 +3,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/white">
+    android:background="@color/gris_claro">
 
     <com.google.android.material.appbar.AppBarLayout
         android:layout_width="match_parent"
@@ -15,7 +15,7 @@
             android:layout_width="match_parent"
             android:layout_height="?attr/actionBarSize"
             android:background="@color/green_normal"
-            app:navigationIcon="@android:drawable/ic_menu_revert" />
+            app:navigationIcon="@drawable/ic_arrow_back" />
     </com.google.android.material.appbar.AppBarLayout>
 
     <androidx.core.widget.NestedScrollView
@@ -43,7 +43,7 @@
                 android:layout_height="wrap_content"
                 android:textSize="24sp"
                 android:textStyle="bold"
-                android:textColor="@color/black"
+                android:textColor="@color/gris_obscuro"
                 android:layout_marginBottom="8dp" />
 
             <LinearLayout
@@ -93,7 +93,7 @@
                 android:layout_marginBottom="16dp"
                 app:cardCornerRadius="8dp"
                 app:cardElevation="1dp"
-                app:strokeColor="#E0E0E0"
+                app:strokeColor="@color/borde"
                 app:strokeWidth="1dp">
 
                 <LinearLayout
@@ -135,7 +135,7 @@
                         android:id="@+id/btn_detail_report"
                         android:layout_width="44dp"
                         android:layout_height="44dp"
-                        android:src="@android:drawable/ic_dialog_alert"
+                        android:src="@drawable/ic_flag"
                         app:tint="@color/rojo"
                         android:background="?attr/selectableItemBackgroundBorderless"
                         android:contentDescription="Reportar receta" />
@@ -170,7 +170,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:textSize="14sp"
-                        android:textColor="@color/black"/>
+                        android:textColor="@color/gris_obscuro"/>
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
@@ -188,7 +188,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:textSize="16sp"
-                android:textColor="@color/black"
+                android:textColor="@color/gris_obscuro"
                 android:layout_marginBottom="16dp" />
 
             <TextView
@@ -208,14 +208,14 @@
                 android:layout_marginBottom="12dp"
                 android:backgroundTint="@color/green_normal"
                 android:text="Cocinar con manos libres"
-                app:icon="@android:drawable/ic_btn_speak_now" />
+                app:icon="@drawable/ic_mic" />
 
             <TextView
                 android:id="@+id/tv_detail_steps"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:textSize="16sp"
-                android:textColor="@color/black"
+                android:textColor="@color/gris_obscuro"
                 android:layout_marginBottom="16dp" />
 
             <!-- SECCIÓN: Utensilios (solo si la receta tiene) -->
@@ -235,7 +235,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:textSize="16sp"
-                android:textColor="@color/black"
+                android:textColor="@color/gris_obscuro"
                 android:layout_marginBottom="16dp"
                 android:visibility="gone" />
 
@@ -281,7 +281,7 @@
                     android:layout_width="48dp"
                     android:layout_height="48dp"
                     android:layout_marginStart="4dp"
-                    android:src="@android:drawable/ic_menu_send"
+                    android:src="@drawable/ic_send"
                     app:tint="@color/green_normal"
                     android:background="?attr/selectableItemBackgroundBorderless"
                     android:contentDescription="Publicar comentario" />

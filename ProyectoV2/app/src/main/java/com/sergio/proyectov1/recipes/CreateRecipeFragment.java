@@ -222,7 +222,7 @@ public class CreateRecipeFragment extends Fragment {
         etTime.setText(String.valueOf(r.tiempo_estimado));
 
         existingImagePath = r.imagen == null || r.imagen.isEmpty() ? null : r.imagen;
-        ApiHelper.loadImage(ivRecipeImage, existingImagePath, android.R.drawable.ic_menu_gallery);
+        ApiHelper.loadImage(ivRecipeImage, existingImagePath, com.sergio.proyectov1.R.drawable.ic_recipe_placeholder);
 
         if (r.ingredientes != null) {
             for (RecipeDto.Item item : r.ingredientes) {
@@ -1122,7 +1122,7 @@ public class CreateRecipeFragment extends Fragment {
                 if ("rechazada".equals(path)) {
                     // Carril 3 de la moderación: la imagen no se guardó; hay que elegir otra
                     selectedImageUri = null;
-                    ApiHelper.loadImage(ivRecipeImage, existingImagePath, android.R.drawable.ic_menu_gallery);
+                    ApiHelper.loadImage(ivRecipeImage, existingImagePath, com.sergio.proyectov1.R.drawable.ic_recipe_placeholder);
                     new com.google.android.material.dialog.MaterialAlertDialogBuilder(requireContext())
                             .setTitle("Imagen no permitida")
                             .setMessage(message)
@@ -1185,7 +1185,7 @@ public class CreateRecipeFragment extends Fragment {
         showSelectedUtensils();
         selectedImageUri = null;
         existingImagePath = null;
-        ivRecipeImage.setImageResource(android.R.drawable.ic_menu_gallery);
+        ivRecipeImage.setImageResource(com.sergio.proyectov1.R.drawable.ic_recipe_placeholder);
         containerIngredients.removeAllViews();
         if (containerCondiments != null) containerCondiments.removeAllViews();
         containerSteps.removeAllViews();

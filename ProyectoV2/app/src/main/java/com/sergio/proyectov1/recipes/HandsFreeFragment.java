@@ -217,7 +217,7 @@ public class HandsFreeFragment extends Fragment {
         micOn = on;
         if (fabMic != null) {
             fabMic.setText(on ? "Desactivar voz" : "Activar voz");
-            fabMic.setIconResource(on ? android.R.drawable.ic_lock_silent_mode : android.R.drawable.ic_btn_speak_now);
+            fabMic.setIconResource(on ? com.sergio.proyectov1.R.drawable.ic_close : com.sergio.proyectov1.R.drawable.ic_mic);
         }
         if (on) {
             if (recognizer == null) createRecognizer();

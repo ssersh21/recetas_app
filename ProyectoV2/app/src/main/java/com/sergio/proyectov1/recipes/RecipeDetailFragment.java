@@ -166,6 +166,9 @@ public class RecipeDetailFragment extends Fragment {
             Chip chip = new Chip(requireContext());
             chip.setText(tag);
             chip.setClickable(false);
+            chip.setChipBackgroundColorResource(R.color.green_light_2);
+            chip.setTextColor(requireContext().getColor(R.color.green_dark));
+            chip.setChipStrokeWidth(0);
             chips.addView(chip);
         }
         chips.setVisibility(recipe.getTags().isEmpty() ? View.GONE : View.VISIBLE);
@@ -214,7 +217,7 @@ public class RecipeDetailFragment extends Fragment {
     private void showSaved(boolean value) {
         saved = value;
         if (saveItem == null) return;
-        saveItem.setIcon(value ? android.R.drawable.btn_star_big_on : android.R.drawable.btn_star_big_off);
+        saveItem.setIcon(value ? com.sergio.proyectov1.R.drawable.ic_star : com.sergio.proyectov1.R.drawable.ic_star_border);
         saveItem.setTitle(value ? "Quitar de favoritos" : "Guardar en favoritos");
     }
 
@@ -480,11 +483,6 @@ public class RecipeDetailFragment extends Fragment {
         String summary = String.format("Valores por Porción (%d porciones):\nCalorías: %.1f kcal | Prot: %.1f g | Grasas: %.1f g | Carb: %.1f g",
                 portions, calPerPortion, protPerPortion, fatsPerPortion, carbsPerPortion);
         
-        String label = recipe.getDietaryLabel(); // Note: DietaryLabel might need adjustment for per-portion, but usually it's per recipe or per 100g. 
-        // Let's keep the label as is or adjust it later.
-        if (!label.isEmpty()) {
-            summary += "\nEtiquetas: " + label;
-        }
         tvMacros.setText(summary);
     }
 

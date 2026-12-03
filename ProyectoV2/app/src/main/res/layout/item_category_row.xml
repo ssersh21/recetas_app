@@ -12,7 +12,7 @@
         android:text="Categoría"
         android:textSize="18sp"
         android:textStyle="bold"
-        android:textColor="@color/primario"
+        android:textColor="@color/green_normal"
         android:layout_marginStart="16dp"
         android:layout_marginBottom="8dp"/>
 

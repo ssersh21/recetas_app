@@ -48,7 +48,7 @@ public final class RecipeMapper {
         Recipe recipe = new Recipe(
                 dto.nombre,
                 dto.tiempo_estimado + " min",
-                android.R.drawable.ic_menu_gallery,
+                com.sergio.proyectov1.R.drawable.ic_recipe_placeholder,
                 dto.porciones + " personas",
                 ingredients.toString(),
                 steps.toString()

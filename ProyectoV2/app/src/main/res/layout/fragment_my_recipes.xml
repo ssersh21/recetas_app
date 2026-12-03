@@ -52,11 +52,12 @@
     <!-- Botón flotante: crear una receta nueva -->
     <com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton
         android:id="@+id/fab_new_recipe"
+        style="@style/Widget.App.FabNaranja"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_gravity="bottom|end"
         android:layout_margin="16dp"
         android:contentDescription="Crear una receta nueva"
         android:text="Nueva receta"
-        app:icon="@android:drawable/ic_input_add" />
+        app:icon="@drawable/ic_add" />
 </androidx.coordinatorlayout.widget.CoordinatorLayout>

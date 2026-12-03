@@ -2,26 +2,26 @@
 <menu xmlns:android="http://schemas.android.com/apk/res/android">
     <item
         android:id="@+id/nav_inicio"
-        android:icon="@android:drawable/ic_menu_today"
+        android:icon="@drawable/ic_home"
         android:title="Inicio"/>
 
     <item
         android:id="@+id/nav_alacena"
-        android:icon="@android:drawable/ic_menu_agenda"
+        android:icon="@drawable/ic_kitchen"
         android:title="Alacena"/>
 
     <item
         android:id="@+id/nav_crear"
-        android:icon="@android:drawable/ic_menu_add"
+        android:icon="@drawable/ic_restaurant"
         android:title="Crear"/>
 
     <item
         android:id="@+id/nav_plan"
-        android:icon="@android:drawable/ic_menu_month"
+        android:icon="@drawable/ic_calendar"
         android:title="Plan"/>
 
     <item
         android:id="@+id/nav_perfil"
-        android:icon="@android:drawable/ic_menu_myplaces"
+        android:icon="@drawable/ic_person"
         android:title="Perfil"/>
 </menu>

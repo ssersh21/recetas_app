@@ -40,7 +40,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:text="¿Olvidaste tu contraseña?"
-        android:textColor="@color/secundario"
+        android:textColor="@color/green_dark"
         android:layout_gravity="end"
         android:layout_marginBottom="24dp"
         android:textSize="14sp"/>
@@ -50,7 +50,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:text="Ingresar"
-        android:backgroundTint="@color/primario"
+        android:backgroundTint="@color/green_normal"
         android:textColor="@color/white"
         android:padding="12dp"
         android:layout_marginBottom="24dp"/>
@@ -72,7 +72,7 @@
             android:layout_height="wrap_content"
             android:text="Regístrate"
             android:textStyle="bold"
-            android:textColor="@color/secundario_obscuro"/>
+            android:textColor="@color/green_dark"/>
     </LinearLayout>
 
 </LinearLayout>

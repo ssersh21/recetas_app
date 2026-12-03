@@ -161,7 +161,7 @@ public class AdminModerationFragment extends Fragment {
         @Override
         public void onBindViewHolder(@NonNull Holder h, int position) {
             JSONObject o = items.get(position);
-            ApiHelper.loadImage(h.image, o.optString("imagen"), android.R.drawable.ic_menu_gallery);
+            ApiHelper.loadImage(h.image, o.optString("imagen"), com.sergio.proyectov1.R.drawable.ic_recipe_placeholder);
             h.recipe.setText(o.optString("receta"));
             h.author.setText("Por " + o.optString("autor") + " · " + o.optString("fecha"));
             h.reason.setText(o.isNull("motivo") ? "" : o.optString("motivo"));

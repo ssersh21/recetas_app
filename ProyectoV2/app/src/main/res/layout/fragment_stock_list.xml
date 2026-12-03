@@ -49,14 +49,12 @@
 
         <com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton
             android:id="@+id/fab_add_stock"
+            style="@style/Widget.App.FabNaranja"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_gravity="bottom|end"
             android:layout_margin="16dp"
-            android:backgroundTint="@color/green_normal"
             android:text="Agregar"
-            android:textColor="@color/white"
-            app:icon="@android:drawable/ic_menu_add"
-            app:iconTint="@color/white" />
+            app:icon="@drawable/ic_add" />
     </FrameLayout>
 </LinearLayout>

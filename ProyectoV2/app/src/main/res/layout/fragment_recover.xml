@@ -38,7 +38,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:text="Enviar Enlace"
-        android:backgroundTint="@color/primario"
+        android:backgroundTint="@color/green_normal"
         android:textColor="@color/white"
         android:padding="12dp"
         android:layout_marginBottom="24dp"/>
@@ -48,7 +48,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:text="Volver al inicio de sesión"
-        android:textColor="@color/secundario_obscuro"
+        android:textColor="@color/green_dark"
         android:textStyle="bold"/>
 
 </LinearLayout>

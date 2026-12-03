@@ -7,7 +7,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     tools:context=".login"
-    android:background="@color/white">
+    android:background="@color/green_light_2">
 
     <FrameLayout
         android:layout_width="match_parent"
@@ -15,6 +15,14 @@
         android:layout_gravity="center"
         android:id="@+id/main_login_container">
 
+        <androidx.core.widget.NestedScrollView
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:fillViewport="true">
+
+            <FrameLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content">
 
         <androidx.cardview.widget.CardView
             android:layout_width="320dp"
@@ -31,6 +39,8 @@
                 android:minHeight="400dp" />
 
         </androidx.cardview.widget.CardView>
+            </FrameLayout>
+        </androidx.core.widget.NestedScrollView>
     </FrameLayout>
 
 </RelativeLayout>

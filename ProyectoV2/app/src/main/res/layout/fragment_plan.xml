@@ -78,7 +78,7 @@
                 android:layout_marginBottom="12dp"
                 android:backgroundTint="@color/green_normal"
                 android:text="Generar plan del día"
-                app:icon="@android:drawable/ic_menu_today" />
+                app:icon="@drawable/ic_calendar" />
 
             <LinearLayout
                 android:id="@+id/container_slots"

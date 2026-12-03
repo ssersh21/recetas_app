@@ -155,12 +155,4 @@ public class Recipe implements Serializable {
     public double getFats() { return fats; }
     public void setFats(double fats) { this.fats = fats; }
 
-    public String getDietaryLabel() {
-        if (calories == 0) return "";
-        StringBuilder labels = new StringBuilder();
-        if (calories < 300) labels.append("Baja en Calorías ");
-        if (protein > 20) labels.append("Alta en Proteína ");
-        if (carbs < 10) labels.append("Baja en Carbos ");
-        return labels.toString().trim();
-    }
 }

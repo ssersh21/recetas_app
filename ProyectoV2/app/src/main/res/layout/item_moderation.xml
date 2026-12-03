@@ -16,7 +16,7 @@
             android:id="@+id/iv_moderation_image"
             android:layout_width="match_parent"
             android:layout_height="220dp"
-            android:background="#EEEEEE"
+            android:background="@color/green_light_2"
             android:contentDescription="Imagen por revisar"
             android:scaleType="centerCrop" />
 
@@ -30,7 +30,7 @@
                 android:id="@+id/tv_moderation_recipe"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:textColor="@color/black"
+                android:textColor="@color/gris_obscuro"
                 android:textSize="16sp"
                 android:textStyle="bold" />
 

@@ -15,7 +15,7 @@
         android:layout_height="wrap_content"
         android:hint="Ingrediente (toca para buscar)"
         app:endIconMode="custom"
-        app:endIconDrawable="@android:drawable/ic_menu_search"
+        app:endIconDrawable="@drawable/ic_search"
         app:endIconContentDescription="Buscar ingrediente en la base de datos">
 
         <!-- Solo se puede elegir de la BD (no se escribe a mano) -->

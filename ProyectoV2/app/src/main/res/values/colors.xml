@@ -1,22 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="black">#FF000000</color>
-    <color name="white">#FFFFFFFF</color>
+    <color name="white">#FFFFFF</color>
 
-    <color name="green_dark">#062925</color>
-    <color name="green_normal">#044a42</color>
-    <color name="green_ligth">#3a9188</color>
-    <color name="green_light_2">#b8e1dd</color>
-    
-    
-    <color name="primario">#6C3BC5</color>
-    <color name="secundario_obscuro">#4E2699</color>
-    <color name="secundario">#9583B6</color>
-    <color name="exito">#6C3BC5</color>
-    <color name="verde">#4CAF50</color>
-    <color name="ama">#F59E0B</color>
-    <color name="rojo">#E05252</color>
-    <color name="gris_claro">#F8F7FA</color>
-    <color name="gris_obscuro">#25232A</color>
-    <color name="gris">#6B6870</color>
+    <!-- Verdes -->
+    <color name="green_normal">#2E7D4F</color>   <!-- principal -->
+    <color name="green_dark">#1B5E3A</color>     <!-- texto sobre verde claro -->
+    <color name="green_light_2">#DDF0E3</color>  <!-- filtros, etiquetas, pestaña activa -->
+
+    <!-- Acentos -->
+    <color name="naranja">#F59A3C</color>
+    <color name="sobre_naranja">#3A2000</color>  <!-- texto sobre naranja -->
+    <color name="ama">#E6A700</color>            <!-- estrellas (nunca texto) -->
+    <color name="rojo">#B93A32</color>           <!-- errores, borrar, rechazar -->
+
+    <!-- Neutros -->
+    <color name="gris_claro">#F6FAF4</color>     <!-- fondo -->
+    <color name="borde">#C9D6CD</color>
+    <color name="gris_obscuro">#1F2A24</color>   <!-- texto -->
+    <color name="gris">#56635B</color>           <!-- texto secundario -->
 </resources>

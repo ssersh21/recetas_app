@@ -6,15 +6,12 @@
     android:background="@color/gris_claro"
     android:orientation="vertical">
 
-    <TextView
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginStart="16dp"
-        android:layout_marginTop="16dp"
-        android:text="Recetas"
-        android:textColor="@color/gris_obscuro"
-        android:textSize="26sp"
-        android:textStyle="bold" />
+    <com.google.android.material.appbar.MaterialToolbar
+        android:layout_width="match_parent"
+        android:layout_height="?attr/actionBarSize"
+        android:background="@color/green_normal"
+        app:title="Recetas"
+        app:titleTextColor="@color/white" />
 
     <!-- Buscador -->
     <com.google.android.material.textfield.TextInputLayout
@@ -33,7 +30,7 @@
         app:boxCornerRadiusTopStart="28dp"
         app:endIconMode="clear_text"
         app:startIconContentDescription="Buscar"
-        app:startIconDrawable="@android:drawable/ic_menu_search">
+        app:startIconDrawable="@drawable/ic_search">
 
         <com.google.android.material.textfield.TextInputEditText
             android:id="@+id/et_search"

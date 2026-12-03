@@ -44,7 +44,8 @@
                     android:layout_height="match_parent"
                     android:contentDescription="Foto de perfil"
                     android:scaleType="centerCrop"
-                    android:src="@android:drawable/ic_menu_gallery"
+                    android:src="@drawable/ic_person"
+                    app:contentPadding="2dp"
                     app:shapeAppearanceOverlay="@style/ShapeAppearance.App.Circle"
                     app:strokeColor="@color/green_normal"
                     app:strokeWidth="2dp" />
@@ -57,8 +58,9 @@
                     android:layout_alignParentBottom="true"
                     android:backgroundTint="@color/green_normal"
                     android:contentDescription="Editar foto de perfil"
-                    app:fabSize="mini"
-                    app:srcCompat="@android:drawable/ic_menu_camera"
+                    app:fabCustomSize="32dp"
+                    app:maxImageSize="16dp"
+                    app:srcCompat="@drawable/ic_edit"
                     app:tint="@color/white" />
             </RelativeLayout>
 

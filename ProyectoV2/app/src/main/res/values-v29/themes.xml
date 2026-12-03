@@ -1,0 +1,6 @@
+<resources>
+    <!-- Evita que el celular oscurezca la app por su cuenta -->
+    <style name="Theme.ProyectoV1.App" parent="Theme.ProyectoV1">
+        <item name="android:forceDarkAllowed">false</item>
+    </style>
+</resources>

@@ -4,7 +4,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    android:background="#F8F9FA">
+    android:background="@color/gris_claro">
 
     <!-- HEADER / TOOLBAR -->
     <com.google.android.material.appbar.AppBarLayout
@@ -16,7 +16,7 @@
             android:id="@+id/admin_toolbar_reported"
             android:layout_width="match_parent"
             android:layout_height="?attr/actionBarSize"
-            android:background="@color/rojo"
+            android:background="@color/green_normal"
             app:title="Panel Admin - Reportes (≥5)"
             app:titleTextColor="@color/white" />
     </com.google.android.material.appbar.AppBarLayout>
@@ -28,7 +28,7 @@
         android:textSize="13sp"
         android:textColor="@color/gris_obscuro"
         android:padding="12dp"
-        android:background="#FFEBEE"/>
+        android:background="@color/green_light_2"/>
 
     <TextView
         android:id="@+id/tv_no_reported_recipes"

@@ -18,8 +18,8 @@
             android:layout_width="match_parent"
             android:layout_height="120dp"
             android:scaleType="centerCrop"
-            android:src="@android:drawable/ic_menu_gallery"
-            android:background="#EEEEEE"
+            android:src="@drawable/ic_recipe_placeholder"
+            android:background="@color/green_light_2"
             android:contentDescription="Imagen de la receta" />
 
         <LinearLayout
@@ -48,7 +48,9 @@
                 android:textSize="12sp"
                 android:textColor="@color/gris"
                 android:layout_marginTop="4dp"
-                android:drawableStart="@android:drawable/ic_menu_today"
+                app:drawableStartCompat="@drawable/ic_clock"
+                app:drawableTint="@color/gris"
+                android:gravity="center_vertical"
                 android:drawablePadding="4dp"/>
 
             <LinearLayout
