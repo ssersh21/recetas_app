@@ -1,6 +1,11 @@
 package com.sergio.proyectov1.auth;
 
 import com.sergio.proyectov1.R;
+import com.sergio.proyectov1.admin.AdminMainActivity;
+import com.sergio.proyectov1.core.MainActivity;
+
+import android.content.Intent;
+import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.view.View;
 
@@ -17,6 +22,7 @@ public class login extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        if (openSavedSession()) return;
         EdgeToEdge.enable(this);
         setContentView(R.layout.activity_login);
         
@@ -33,6 +39,19 @@ public class login extends AppCompatActivity {
         if (savedInstanceState == null) {
             loadFragment(new LoginFragment());
         }
+    }
+
+    /** Si ya había iniciado sesión, abre la app sin pedir la contraseña otra vez. */
+    private boolean openSavedSession() {
+        SharedPreferences prefs = getSharedPreferences("AppPrefs", MODE_PRIVATE);
+        String role = prefs.getString("user_role", null);
+        // Las sesiones de versiones anteriores no guardaban el rol: piden entrar una vez más
+        if (prefs.getInt("user_id", 0) <= 0 || role == null) return false;
+
+        startActivity(new Intent(this,
+                "admin".equals(role) ? AdminMainActivity.class : MainActivity.class));
+        finish();
+        return true;
     }
 
     public void loadFragment(Fragment fragment) {
