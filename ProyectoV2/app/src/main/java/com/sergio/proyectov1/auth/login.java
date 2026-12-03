@@ -44,8 +44,8 @@ public class login extends AppCompatActivity {
     /** Si ya había iniciado sesión, abre la app sin pedir la contraseña otra vez. */
     private boolean openSavedSession() {
         SharedPreferences prefs = getSharedPreferences("AppPrefs", MODE_PRIVATE);
-        String role = prefs.getString("user_role", null);
-        // Las sesiones de versiones anteriores no guardaban el rol: piden entrar una vez más
+        String role = prefs.getString("session_role", null);
+        // Las sesiones de versiones anteriores no tienen este dato: piden entrar una vez más
         if (prefs.getInt("user_id", 0) <= 0 || role == null) return false;
 
         startActivity(new Intent(this,

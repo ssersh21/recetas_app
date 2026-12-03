@@ -6,7 +6,6 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -28,9 +27,6 @@ import java.util.List;
 import retrofit2.Call;
 import retrofit2.Callback;
 import retrofit2.Response;
-import retrofit2.http.Field;
-import retrofit2.http.FormUrlEncoded;
-import retrofit2.http.POST;
 
 public class AdminReportedRecipesFragment extends Fragment implements AdminRecipeAdapter.OnAdminActionListener {
 
@@ -38,12 +34,6 @@ public class AdminReportedRecipesFragment extends Fragment implements AdminRecip
     private TextView tvNoReported;
     private AdminRecipeAdapter adapter;
     private final List<Recipe> reportedRecipes = new ArrayList<>();
-
-    interface BajaService {
-        @FormUrlEncoded
-        @POST("baja_receta.php")
-        Call<Void> darDeBaja(@Field("id_receta") int idReceta);
-    }
 
     public AdminReportedRecipesFragment() {
     }
@@ -105,25 +95,14 @@ public class AdminReportedRecipesFragment extends Fragment implements AdminRecip
         new AlertDialog.Builder(requireContext())
                 .setTitle("Dar de baja receta")
                 .setMessage("¿Estás seguro de dar de baja la receta '" + recipe.getTitle() + "' del sistema?")
-                .setPositiveButton("Sí, dar de baja", (dialog, which) -> {
-                    if (recipe.getId() > 0) {
-                        BajaService service = IngredientApiClient.create(BajaService.class);
-                        service.darDeBaja(recipe.getId()).enqueue(new Callback<Void>() {
-                            @Override
-                            public void onResponse(@NonNull Call<Void> call, @NonNull Response<Void> response) {}
-
-                            @Override
-                            public void onFailure(@NonNull Call<Void> call, @NonNull Throwable t) {}
-                        });
-                    }
+                .setPositiveButton("Sí, dar de baja", (dialog, which) -> AdminRecipeActions.darDeBaja(this, recipe, () -> {
                     adapter.removeRecipe(recipe);
-                    Toast.makeText(getContext(), "Receta '" + recipe.getTitle() + "' dada de baja correctamente", Toast.LENGTH_SHORT).show();
 
                     if (adapter.getItemCount() == 0) {
                         tvNoReported.setVisibility(View.VISIBLE);
                         rvReported.setVisibility(View.GONE);
                     }
-                })
+                }))
                 .setNegativeButton("Cancelar", null)
                 .show();
     }

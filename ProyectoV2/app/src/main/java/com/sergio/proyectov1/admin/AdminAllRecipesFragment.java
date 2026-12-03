@@ -8,7 +8,6 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.EditText;
-import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -100,21 +99,10 @@ public class AdminAllRecipesFragment extends Fragment implements AdminRecipeAdap
         new AlertDialog.Builder(requireContext())
                 .setTitle("Dar de baja receta")
                 .setMessage("¿Estás seguro de dar de baja la receta '" + recipe.getTitle() + "' directamente?")
-                .setPositiveButton("Sí, dar de baja", (dialog, which) -> {
-                    if (recipe.getId() > 0) {
-                        AdminReportedRecipesFragment.BajaService service = IngredientApiClient.create(AdminReportedRecipesFragment.BajaService.class);
-                        service.darDeBaja(recipe.getId()).enqueue(new Callback<Void>() {
-                            @Override
-                            public void onResponse(@NonNull Call<Void> call, @NonNull Response<Void> response) {}
-
-                            @Override
-                            public void onFailure(@NonNull Call<Void> call, @NonNull Throwable t) {}
-                        });
-                    }
+                .setPositiveButton("Sí, dar de baja", (dialog, which) -> AdminRecipeActions.darDeBaja(this, recipe, () -> {
                     allRecipes.remove(recipe);
                     adapter.removeRecipe(recipe);
-                    Toast.makeText(getContext(), "Receta '" + recipe.getTitle() + "' dada de baja correctamente", Toast.LENGTH_SHORT).show();
-                })
+                }))
                 .setNegativeButton("Cancelar", null)
                 .show();
     }

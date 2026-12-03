@@ -78,7 +78,7 @@ public class AuthResponse {
         }
 
         public boolean isAdmin() {
-            return "admin".equalsIgnoreCase(getRol()) || (correo != null && correo.toLowerCase().contains("admin"));
+            return "admin".equalsIgnoreCase(getRol()); // solo el rol de la base de datos
         }
     }
 }

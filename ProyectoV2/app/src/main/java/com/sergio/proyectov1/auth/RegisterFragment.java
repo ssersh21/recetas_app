@@ -137,7 +137,7 @@ public class RegisterFragment extends Fragment {
                                     editor.putString("user_name", auth.getUsuario().getNombre());
                                     editor.putString("user_email", auth.getUsuario().getCorreo());
                                     editor.putString("username", auth.getUsuario().getNombre_usuario());
-                                    editor.putString("user_role", auth.getUsuario().isAdmin() ? "admin" : "usuario");
+                                    editor.putString("session_role", auth.getUsuario().isAdmin() ? "admin" : "usuario");
                                 }
                                 editor.putBoolean("isFirstLogin", true);
                                 editor.apply();
