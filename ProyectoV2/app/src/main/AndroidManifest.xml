@@ -27,7 +27,7 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.ProyectoV1">
         <activity
-            android:name=".core.MainActivity"
+            android:name=".auth.login"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -36,7 +36,7 @@
             </intent-filter>
         </activity>
         <activity
-            android:name=".auth.login"
+            android:name=".core.MainActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
         <activity
