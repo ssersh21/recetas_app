@@ -21,7 +21,7 @@ public interface IngredientService {
             @Query("buscar") String buscar
     );
 
-    /** Medidas compatibles de un alimento por nombre. tipo: ingrediente|especia, contexto: alacena|receta */
+
     @GET("unidades.php")
     Call<UnitsResponse> getUnits(
             @Query("tipo") String tipo,

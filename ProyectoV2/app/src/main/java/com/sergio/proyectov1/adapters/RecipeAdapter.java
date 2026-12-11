@@ -47,7 +47,7 @@ public class RecipeAdapter extends RecyclerView.Adapter<RecipeAdapter.RecipeView
         // Imagen subida por el autor (o el ícono por defecto)
         com.sergio.proyectov1.api.ApiHelper.loadImage(holder.ivThumb, recipe.getImageUrl(), recipe.getImageRes());
 
-        // Promedio real de la tabla calificacion (lo envía recetas.php)
+        // Promedio real de la tabla calificacion
         float rating = (float) recipe.getRatingAverage();
         boolean hasVotes = recipe.getRatingCount() > 0;
 
