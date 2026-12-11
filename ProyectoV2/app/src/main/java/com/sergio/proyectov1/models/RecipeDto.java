@@ -23,6 +23,9 @@ public class RecipeDto implements Serializable {
     public int id_usuario;          // autor de la receta
     public String autor;
     public String estado;
+    // Favoritos: el autor borró la receta y el usuario conserva esta copia (id_receta = 0)
+    public boolean copia;
+    public int id_guardado;
 
     // Valores por UNA porción (null = no calculados)
     public Double calorias_porcion;

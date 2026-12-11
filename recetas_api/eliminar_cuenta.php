@@ -15,6 +15,7 @@ ini_set('display_errors', 0);
 require_once __DIR__ . '/conexion.php';
 require_once __DIR__ . '/auth_helper.php';
 require_once __DIR__ . '/receta_helper.php';
+require_once __DIR__ . '/favoritos_helper.php';
 
 header("Content-Type: application/json; charset=UTF-8");
 
@@ -49,7 +50,17 @@ try {
     $stmt->execute([':id' => $idUsuario, ':id2' => $idUsuario]);
     $imagenes = $stmt->fetchAll(PDO::FETCH_COLUMN);
 
+    // Copias que este usuario conservaba en sus favoritos (sus archivos de imagen también se borran)
+    $imagenesCopias = array_column(copiasGuardadas($pdo, $idUsuario), 'imagen');
+
     $pdo->beginTransaction();
+
+    // Quien tenía en favoritos las recetas de este usuario conserva una copia literal
+    $stmt = $pdo->prepare("SELECT id_receta FROM receta WHERE id_usuario = ?");
+    $stmt->execute([$idUsuario]);
+    foreach ($stmt->fetchAll(PDO::FETCH_COLUMN) as $idSuya) {
+        conservarCopiasFavoritos($pdo, (int)$idSuya);
+    }
 
     // perfil_usuario la crea guardar_perfil.php y no tiene llave foránea, se borra a mano
     try {
@@ -64,6 +75,9 @@ try {
 
     foreach ($imagenes as $ruta) {
         borrarImagen($ruta);
+    }
+    foreach ($imagenesCopias as $ruta) {
+        borrarImagenCopia((string)$ruta);
     }
 
     responderJson(200, ["success" => true, "message" => "Tu cuenta y tus datos fueron eliminados"]);

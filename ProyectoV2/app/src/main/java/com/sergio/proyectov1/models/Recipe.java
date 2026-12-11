@@ -44,6 +44,9 @@ public class Recipe implements Serializable {
         this.steps = steps;
     }
 
+    /** Copia de favoritos: el autor borró la receta original. */
+    public boolean isCopy() { return source != null && source.copia; }
+
     public int getOwnerId() { return ownerId; }
     public void setOwnerId(int ownerId) { this.ownerId = ownerId; }
 

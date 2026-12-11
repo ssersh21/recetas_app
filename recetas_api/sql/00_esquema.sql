@@ -164,6 +164,8 @@ CREATE TABLE `etiqueta` (
   `nombre` varchar(80) NOT NULL,
   `descripcion` varchar(255) DEFAULT NULL,
   `nivel_dificultad` enum('principiante','intermedio','avanzado') DEFAULT NULL COMMENT 'Se asigna a las recetas de este nivel',
+  `tiempo_min` int(11) DEFAULT NULL COMMENT 'Minutos (tiempo estimado), inclusive',
+  `tiempo_max` int(11) DEFAULT NULL COMMENT 'Minutos (tiempo estimado), inclusive',
   `kcal_min` decimal(8,2) DEFAULT NULL COMMENT 'Calorías por porción',
   `kcal_max` decimal(8,2) DEFAULT NULL,
   `proteinas_g_min` decimal(8,2) DEFAULT NULL COMMENT 'Gramos de proteína por porción',
@@ -487,8 +489,9 @@ DROP TABLE IF EXISTS `receta_guardada`;
 CREATE TABLE `receta_guardada` (
   `id_guardado` int(11) NOT NULL AUTO_INCREMENT,
   `id_usuario` int(11) NOT NULL,
-  `id_receta` int(11) NOT NULL,
+  `id_receta` int(11) DEFAULT NULL COMMENT 'NULL cuando el autor borró la receta y queda la copia',
   `fecha_guardado` datetime NOT NULL DEFAULT current_timestamp(),
+  `copia` longtext DEFAULT NULL COMMENT 'Copia literal de la receta (JSON) guardada al borrarse la original',
   PRIMARY KEY (`id_guardado`),
   UNIQUE KEY `uk_usuario_receta` (`id_usuario`,`id_receta`),
   KEY `id_receta` (`id_receta`),
@@ -734,6 +737,8 @@ BEGIN
     CROSS JOIN etiqueta e
     WHERE r.id_receta = p_id_receta
       AND (e.nivel_dificultad IS NULL OR e.nivel_dificultad = r.nivel_dificultad)
+      AND (e.tiempo_min IS NULL OR r.tiempo_estimado >= e.tiempo_min)
+      AND (e.tiempo_max IS NULL OR r.tiempo_estimado <= e.tiempo_max)
       AND (
           COALESCE(e.kcal_min, e.kcal_max, e.proteinas_g_min, e.proteinas_pct_min, e.proteinas_pct_max,
                    e.carbohidratos_pct_min, e.carbohidratos_pct_max, e.grasas_pct_min, e.grasas_pct_max) IS NULL

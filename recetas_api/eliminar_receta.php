@@ -4,6 +4,7 @@
  * POST: id_usuario, id_receta
  * Las llaves foráneas borran en cascada ingredientes, pasos, comentarios,
  * calificaciones, reportes, etiquetas y planes que la usaban.
+ * Quien la tenía en favoritos conserva una copia literal (favoritos_helper.php).
  */
 ob_start();
 error_reporting(0);
@@ -12,6 +13,7 @@ ini_set('display_errors', 0);
 require_once __DIR__ . '/conexion.php';
 require_once __DIR__ . '/auth_helper.php';
 require_once __DIR__ . '/receta_helper.php';
+require_once __DIR__ . '/favoritos_helper.php';
 
 header('Content-Type: application/json; charset=utf-8');
 
@@ -36,10 +38,14 @@ try {
         responderJson(403, ["success" => false, "message" => "Solo puedes eliminar tus propias recetas"]);
     }
 
+    $pdo->beginTransaction();
+    conservarCopiasFavoritos($pdo, $idReceta);
     $pdo->prepare("DELETE FROM receta WHERE id_receta = ? AND id_usuario = ?")->execute([$idReceta, $idUsuario]);
+    $pdo->commit();
     borrarImagen($receta['imagen']);
 
     responderJson(200, ["success" => true, "message" => "Receta eliminada"]);
 } catch (PDOException $e) {
+    if (isset($pdo) && $pdo->inTransaction()) $pdo->rollBack();
     responderJson(500, ["success" => false, "message" => "No se pudo eliminar la receta"]);
 }

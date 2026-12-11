@@ -162,7 +162,8 @@ public class RecipeDetailFragment extends Fragment {
 
         TextView tvAuthor = view.findViewById(R.id.tv_detail_author);
         if (recipe.getAuthor() != null && !recipe.getAuthor().isEmpty()) {
-            tvAuthor.setText("Por " + recipe.getAuthor());
+            tvAuthor.setText("Por " + recipe.getAuthor()
+                    + (recipe.isCopy() ? " · copia guardada (el autor la eliminó)" : ""));
             tvAuthor.setVisibility(View.VISIBLE);
         }
 
@@ -220,6 +221,33 @@ public class RecipeDetailFragment extends Fragment {
         });
     }
 
+    /** Copia de favoritos: la estrella llena solo sirve para quitarla (ya no se puede volver a guardar). */
+    private void setupCopyMenu(Toolbar toolbar) {
+        toolbar.inflateMenu(R.menu.recipe_viewer_menu);
+        saveItem = toolbar.getMenu().findItem(R.id.action_save_recipe);
+        showSaved(true);
+        toolbar.setOnMenuItemClickListener(item -> {
+            if (item.getItemId() != R.id.action_save_recipe) return false;
+            new MaterialAlertDialogBuilder(requireContext())
+                    .setTitle("¿Quitar de favoritos?")
+                    .setMessage("El autor eliminó esta receta. Si quitas tu copia ya no podrás recuperarla.")
+                    .setNegativeButton("Cancelar", null)
+                    .setPositiveButton("Quitar", (d, w) -> {
+                        Map<String, String> p = new HashMap<>();
+                        p.put("accion", "quitar_copia");
+                        p.put("id_usuario", String.valueOf(ApiHelper.userId(requireContext())));
+                        p.put("id_guardado", String.valueOf(recipe.getSource().id_guardado));
+                        ApiHelper.post(requireContext(), "favoritos.php", p, (ok, message, body) -> {
+                            if (!isAdded()) return;
+                            Toast.makeText(requireContext(), message, Toast.LENGTH_SHORT).show();
+                            if (ok) getParentFragmentManager().popBackStack();
+                        });
+                    })
+                    .show();
+            return true;
+        });
+    }
+
     private void showSaved(boolean value) {
         saved = value;
         if (saveItem == null) return;
@@ -228,6 +256,10 @@ public class RecipeDetailFragment extends Fragment {
     }
 
     private void setupOwnerMenu(Toolbar toolbar) {
+        if (recipe.isCopy()) {
+            setupCopyMenu(toolbar);
+            return;
+        }
         int me = ApiHelper.userId(requireContext());
         if (recipe.getId() <= 0 || me <= 0) return;
         if (recipe.getOwnerId() != me) {
@@ -299,7 +331,9 @@ public class RecipeDetailFragment extends Fragment {
         if (recipe.getId() <= 0) {
             til.setEnabled(false);
             btnSend.setEnabled(false);
-            tvCommentsEmpty.setText("Esta receta todavía no está publicada");
+            tvCommentsEmpty.setText(recipe.isCopy()
+                    ? "El autor eliminó esta receta; conservas una copia en tus favoritos"
+                    : "Esta receta todavía no está publicada");
             return;
         }
         // El autor lee los comentarios de su receta, pero no comenta en ella
@@ -434,6 +468,11 @@ public class RecipeDetailFragment extends Fragment {
         if (recipe.getId() <= 0) {
             rbRating.setIsIndicator(true);
             btnReport.setEnabled(false);
+            if (recipe.isCopy()) {
+                // Copia de favoritos: queda la calificación que tenía cuando el autor la borró
+                btnReport.setVisibility(View.GONE);
+                showAverage(recipe.getRatingAverage(), recipe.getRatingCount());
+            }
             return;
         }
 
