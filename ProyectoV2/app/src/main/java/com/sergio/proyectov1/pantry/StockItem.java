@@ -14,6 +14,10 @@ public class StockItem implements Serializable {
     private int ingredientId;
     /** id del renglón en la tabla alacena (solo en la alacena). */
     private int pantryId;
+    /** Viene de lista_compras.php: falta para una receta programada (no se edita ni se borra a mano). */
+    private boolean fromPlan;
+    /** Para qué receta y cuándo se necesita (solo los que vienen del plan). */
+    private String note;
     /** Medidas permitidas en la alacena para este ingrediente (vienen del servidor). */
     private transient List<String> allowedUnits;
 
@@ -39,6 +43,12 @@ public class StockItem implements Serializable {
 
     public int getIngredientId() { return ingredientId; }
     public void setIngredientId(int ingredientId) { this.ingredientId = ingredientId; }
+
+    public boolean isFromPlan() { return fromPlan; }
+    public void setFromPlan(boolean fromPlan) { this.fromPlan = fromPlan; }
+
+    public String getNote() { return note; }
+    public void setNote(String note) { this.note = note; }
 
     public int getPantryId() { return pantryId; }
     public void setPantryId(int pantryId) { this.pantryId = pantryId; }

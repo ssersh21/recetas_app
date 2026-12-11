@@ -55,7 +55,13 @@ public class StockAdapter extends RecyclerView.Adapter<StockAdapter.Holder> {
                 if (checked) listener.onBought(item);
             });
         }
-        h.itemView.setOnClickListener(v -> listener.onEdit(item));
+        // Lo que falta para una receta programada lo calcula el servidor: no se edita ni se borra
+        boolean fromPlan = item.isFromPlan();
+        h.note.setVisibility(item.getNote() != null ? View.VISIBLE : View.GONE);
+        h.note.setText(item.getNote());
+        h.delete.setVisibility(fromPlan ? View.INVISIBLE : View.VISIBLE);
+        h.itemView.setOnClickListener(fromPlan ? null : v -> listener.onEdit(item));
+        h.itemView.setClickable(!fromPlan);
         h.delete.setContentDescription("Eliminar " + item.getName());
         h.delete.setOnClickListener(v -> listener.onDelete(item));
     }
@@ -75,7 +81,7 @@ public class StockAdapter extends RecyclerView.Adapter<StockAdapter.Holder> {
 
     static class Holder extends RecyclerView.ViewHolder {
         final CheckBox check;
-        final TextView name, qty;
+        final TextView name, qty, note;
         final ImageButton delete;
 
         Holder(@NonNull View v) {
@@ -83,6 +89,7 @@ public class StockAdapter extends RecyclerView.Adapter<StockAdapter.Holder> {
             check = v.findViewById(R.id.cb_stock);
             name = v.findViewById(R.id.tv_stock_name);
             qty = v.findViewById(R.id.tv_stock_qty);
+            note = v.findViewById(R.id.tv_stock_note);
             delete = v.findViewById(R.id.ib_stock_delete);
         }
     }

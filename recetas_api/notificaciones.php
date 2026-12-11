@@ -5,6 +5,7 @@
  * GET  ?id_usuario=1            -> avisos sin leer (más recientes primero, máx. 20)
  *      [{"id_notificacion":1,"tipo":"moderacion","titulo":"...","mensaje":"...","id_receta":6,"fecha":"..."}]
  * POST id_usuario, accion=leidas, ids="1,2,3"   -> los marca como leídos
+ * Al consultar se crean los recordatorios de compras (tipo "compras", compras_helper.php).
  */
 ob_start();
 error_reporting(0);
@@ -12,6 +13,7 @@ ini_set('display_errors', 0);
 
 require_once __DIR__ . '/conexion.php';
 require_once __DIR__ . '/auth_helper.php';
+require_once __DIR__ . '/compras_helper.php';
 
 header('Content-Type: application/json; charset=utf-8');
 
@@ -27,6 +29,13 @@ try {
     $pdo = obtenerConexion();
 
     if (!$esPost) {
+        // Recordatorio de compras: comidas de hoy o mañana a las que les faltan ingredientes
+        try {
+            recordarCompras($pdo, $idUsuario);
+        } catch (Exception $e) {
+            // Si falla, los demás avisos se muestran igual
+        }
+
         $stmt = $pdo->prepare("
             SELECT id_notificacion, tipo, titulo, mensaje, id_receta, fecha
             FROM notificacion

@@ -331,19 +331,10 @@ public class PlanFragment extends Fragment {
         android.app.TimePickerDialog picker = new android.app.TimePickerDialog(requireContext(),
                 (view, hour, minute) -> planStore.set(date, slot, recipe.getId(),
                         String.format(Locale.US, "%02d:%02d", hour, minute), done),
-                defaultHour(slot), 0, true);
+                PlanStore.defaultHour(slot), 0, true);
         picker.setTitle("¿A qué hora? (" + slot + ")");
         // RQNF6.1.1: la hora es obligatoria (ya no hay opción "Sin hora")
         picker.show();
     }
 
-    private static int defaultHour(String slot) {
-        switch (slot) {
-            case "Desayuno": return 8;
-            case "Colación matutina": return 11;
-            case "Comida": return 14;
-            case "Colación vespertina": return 17;
-            default: return 20;
-        }
-    }
 }

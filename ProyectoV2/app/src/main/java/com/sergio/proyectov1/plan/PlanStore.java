@@ -31,6 +31,17 @@ public class PlanStore {
                 : new String[]{"Desayuno", "Comida", "Cena"};
     }
 
+    /** Hora habitual de cada tiempo de comida (la hora es obligatoria, RQNF6.1.1). */
+    public static int defaultHour(String slot) {
+        switch (slot) {
+            case "Desayuno": return 8;
+            case "Colación matutina": return 11;
+            case "Comida": return 14;
+            case "Colación vespertina": return 17;
+            default: return 20;
+        }
+    }
+
     public interface DayCallback {
         /** @param day null si no se pudo consultar; error trae el motivo */
         void onResult(@Nullable Map<String, PlannedMeal> day, @Nullable String error);

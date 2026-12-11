@@ -25,6 +25,7 @@ import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.textfield.TextInputLayout;
 import com.sergio.proyectov1.api.ApiHelper;
 import com.sergio.proyectov1.feedback.RecipeFeedbackStore;
+import com.sergio.proyectov1.plan.PlanStore;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -109,6 +110,7 @@ public class RecipeDetailFragment extends Fragment {
         setupFeedback(view);
         if (recipe != null) {
             view.findViewById(R.id.btn_hands_free).setOnClickListener(v -> openHandsFree());
+            setupSchedule(view);
             showAuthorTagsAndUtensils(view);
             setupComments(view);
             setupOwnerMenu(toolbar);
@@ -147,6 +149,85 @@ public class RecipeDetailFragment extends Fragment {
                 .replace(container, HandsFreeFragment.newInstance(recipe.getTitle(), steps))
                 .addToBackStack(null)
                 .commit();
+    }
+
+    // ============================================================
+    // Programar en el calendario (tabla plan_comida, igual que el plan semanal)
+    // ============================================================
+
+    private void setupSchedule(View view) {
+        View btn = view.findViewById(R.id.btn_schedule_recipe);
+        if (recipe.getId() <= 0 || ApiHelper.userId(requireContext()) <= 0) {
+            btn.setVisibility(View.GONE); // copias, recetas sin publicar o sin sesión
+            return;
+        }
+        btn.setOnClickListener(v -> pickScheduleDate());
+    }
+
+    private void pickScheduleDate() {
+        java.util.Calendar today = java.util.Calendar.getInstance();
+        android.app.DatePickerDialog dialog = new android.app.DatePickerDialog(requireContext(),
+                (picker, year, month, day) -> pickScheduleSlot(
+                        String.format(Locale.US, "%04d-%02d-%02d", year, month + 1, day)),
+                today.get(java.util.Calendar.YEAR), today.get(java.util.Calendar.MONTH),
+                today.get(java.util.Calendar.DAY_OF_MONTH));
+        dialog.getDatePicker().setMinDate(today.getTimeInMillis() - 1000);
+        dialog.setTitle("¿Qué día la vas a cocinar?");
+        dialog.show();
+    }
+
+    private void pickScheduleSlot(String date) {
+        com.sergio.proyectov1.models.UserProfile profile =
+                new com.sergio.proyectov1.personalization.ProfileStore(requireContext()).load();
+        String[] slots = PlanStore.slots(profile != null ? profile.getMealTimes() : 3);
+        new MaterialAlertDialogBuilder(requireContext())
+                .setTitle("¿En qué comida?")
+                .setItems(slots, (d, which) -> pickScheduleTime(date, slots[which]))
+                .show();
+    }
+
+    private void pickScheduleTime(String date, String slot) {
+        android.app.TimePickerDialog picker = new android.app.TimePickerDialog(requireContext(),
+                (view, hour, minute) -> confirmSchedule(date, slot,
+                        String.format(Locale.US, "%02d:%02d", hour, minute)),
+                PlanStore.defaultHour(slot), 0, true);
+        picker.setTitle("¿A qué hora? (" + slot + ")");
+        picker.show();
+    }
+
+    /** Si ese tiempo ya tenía otra receta, pregunta antes de reemplazarla. */
+    private void confirmSchedule(String date, String slot, String time) {
+        PlanStore planStore = new PlanStore(requireContext());
+        planStore.getDay(date, (day, error) -> {
+            if (!isAdded()) return;
+            com.sergio.proyectov1.plan.PlannedMeal current = day != null ? day.get(slot) : null;
+            if (current != null && current.getRecipeId() != recipe.getId()) {
+                new MaterialAlertDialogBuilder(requireContext())
+                        .setTitle("¿Reemplazar " + current.getTitle() + "?")
+                        .setMessage("Ya tienes esa receta en " + slot + " el " + shortDate(date) + ".")
+                        .setNegativeButton("Cancelar", null)
+                        .setPositiveButton("Reemplazar", (d, w) -> saveSchedule(planStore, date, slot, time))
+                        .show();
+            } else {
+                saveSchedule(planStore, date, slot, time);
+            }
+        });
+    }
+
+    private void saveSchedule(PlanStore planStore, String date, String slot, String time) {
+        planStore.set(date, slot, recipe.getId(), time, (ok, message) -> {
+            if (!isAdded()) return;
+            Toast.makeText(requireContext(), ok
+                    ? "Programada para el " + shortDate(date) + " a las " + time + " (" + slot + "). "
+                      + "Lo que te falte aparecerá en tu lista de compras."
+                    : message, Toast.LENGTH_LONG).show();
+        });
+    }
+
+    /** "2026-12-11" -> "11/12/2026" */
+    private static String shortDate(String date) {
+        String[] p = date.split("-");
+        return p.length == 3 ? p[2] + "/" + p[1] + "/" + p[0] : date;
     }
 
     // ============================================================

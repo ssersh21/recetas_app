@@ -105,7 +105,8 @@ public class StockListFragment extends Fragment implements StockAdapter.Listener
         }
 
         ((android.widget.TextView) view.findViewById(R.id.tv_stock_hint)).setText(shopping
-                ? "Marca un artículo cuando lo compres y pasará a tu alacena."
+                ? "Lo que te falta para las recetas que tienes programadas (próximos 7 días) y lo que agregues. "
+                  + "Márcalo al comprarlo y pasará a tu alacena."
                 : "Registra lo que tienes en casa para recibir recetas que puedas preparar.");
 
         rv = view.findViewById(R.id.rv_stock);
@@ -121,18 +122,86 @@ public class StockListFragment extends Fragment implements StockAdapter.Listener
     @Override
     public void onResume() {
         super.onResume();
-        if (rv != null && !shopping) refresh();
+        if (rv != null) refresh(); // el plan o la alacena pudieron cambiar
     }
 
     private void refresh() {
         if (shopping) {
-            show(shoppingStore.load(), null);
+            loadShopping();
             return;
         }
         pantryRepo.load((list, error) -> {
             if (!isAdded()) return;
             show(list != null ? list : Collections.emptyList(), error);
         });
+    }
+
+    /**
+     * Lista de compras: primero lo que falta en la alacena para las recetas programadas
+     * (plan semanal o programadas por el usuario, próximos 7 días; lo calcula el servidor)
+     * y después lo que el usuario agregó a mano (se guarda en el teléfono).
+     */
+    private void loadShopping() {
+        com.sergio.proyectov1.api.ApiHelper.get(requireContext(), "lista_compras.php?id_usuario="
+                + com.sergio.proyectov1.api.ApiHelper.userId(requireContext()), (ok, message, body) -> {
+            if (!isAdded()) return;
+            List<StockItem> list = new ArrayList<>();
+            String error = null;
+            try {
+                if (!ok || body == null) throw new Exception(message);
+                org.json.JSONArray faltantes = new org.json.JSONObject(body).getJSONArray("faltantes");
+                for (int i = 0; i < faltantes.length(); i++) {
+                    org.json.JSONObject f = faltantes.getJSONObject(i);
+                    StockItem item = new StockItem(f.getInt("id_ingrediente"), f.getString("nombre"),
+                            f.getDouble("cantidad"), f.getString("unidad"));
+                    item.setFromPlan(true);
+                    item.setNote(planNote(f));
+                    list.add(item);
+                }
+            } catch (Exception e) {
+                error = e.getMessage() != null ? e.getMessage() : "No se pudo calcular la lista de compras";
+            }
+            list.addAll(shoppingStore.load());
+            show(list, list.isEmpty() ? error : null);
+            if (error != null && !list.isEmpty()) Snackbar.make(requireView(), error, Snackbar.LENGTH_LONG).show();
+        });
+    }
+
+    /** "Para Tacos de pollo · jue 11/12, Comida 14:00 (y 1 receta más) · Tienes 1 Piezas" */
+    private static String planNote(org.json.JSONObject f) throws org.json.JSONException {
+        org.json.JSONArray recetas = f.getJSONArray("recetas");
+        org.json.JSONObject r = recetas.getJSONObject(0);
+        StringBuilder sb = new StringBuilder("Para ").append(r.getString("receta")).append(" · ")
+                .append(prettyDay(r.getString("fecha"))).append(", ").append(r.getString("tiempo"));
+        if (!r.isNull("hora")) sb.append(" ").append(r.getString("hora"));
+        if (recetas.length() > 1) {
+            sb.append(" (y ").append(recetas.length() - 1).append(recetas.length() == 2 ? " receta más)" : " recetas más)");
+        }
+        if (!f.isNull("en_alacena")) sb.append("\nTienes ").append(f.getString("en_alacena")).append(" en la alacena");
+        return sb.toString();
+    }
+
+    /** "2026-12-11" -> "hoy", "mañana" o "jue 11/12" */
+    private static String prettyDay(String date) {
+        try {
+            java.text.SimpleDateFormat in = new java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US);
+            java.util.Date d = in.parse(date);
+            java.util.Calendar c = java.util.Calendar.getInstance();
+            String today = in.format(c.getTime());
+            c.add(java.util.Calendar.DAY_OF_MONTH, 1);
+            if (date.equals(today)) return "hoy";
+            if (date.equals(in.format(c.getTime()))) return "mañana";
+            return new java.text.SimpleDateFormat("EEE d/MM", new java.util.Locale("es", "MX")).format(d);
+        } catch (Exception e) {
+            return date;
+        }
+    }
+
+    /** Solo se guardan en el teléfono los artículos agregados a mano. */
+    private void saveManual() {
+        List<StockItem> manual = new ArrayList<>();
+        for (StockItem i : items) if (!i.isFromPlan()) manual.add(i);
+        shoppingStore.save(manual);
     }
 
     private void show(List<StockItem> list, @Nullable String error) {
@@ -142,7 +211,7 @@ public class StockListFragment extends Fragment implements StockAdapter.Listener
         if (error != null) {
             empty.setText(error);
         } else {
-            empty.setText(shopping ? "Tu lista de compras está vacía"
+            empty.setText(shopping ? "No te falta nada para tus recetas programadas"
                     : "Aún no tienes ingredientes en la alacena");
         }
     }
@@ -286,7 +355,7 @@ public class StockListFragment extends Fragment implements StockAdapter.Listener
                 item.setName(state.ingredientName);
                 item.setQuantity(qty);
                 item.setUnit(unit);
-                shoppingStore.save(items);
+                saveManual();
             }
             dialog.dismiss();
             refresh();
@@ -414,7 +483,7 @@ public class StockListFragment extends Fragment implements StockAdapter.Listener
     public void onDelete(StockItem item) {
         if (shopping) {
             items.remove(item);
-            shoppingStore.save(items);
+            saveManual();
             refresh();
             Snackbar.make(requireView(), item.getName() + " eliminado", Snackbar.LENGTH_LONG)
                     .setAction("Deshacer", v -> {
@@ -452,7 +521,7 @@ public class StockListFragment extends Fragment implements StockAdapter.Listener
             if (!isAdded()) return;
             if (success) {
                 items.remove(item);
-                shoppingStore.save(items);
+                saveManual();
                 Snackbar.make(requireView(), item.getName() + " pasó a tu alacena", Snackbar.LENGTH_SHORT).show();
             } else {
                 Snackbar.make(requireView(), message, Snackbar.LENGTH_LONG).show();

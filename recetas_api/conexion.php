@@ -1,5 +1,9 @@
 <?php
 
+// Hora de México (XAMPP trae Europe/Berlin y "hoy" cambiaba a las 5 de la tarde).
+// La base de datos ya usa la hora del sistema (America/Mexico_City).
+date_default_timezone_set('America/Mexico_City');
+
 function obtenerConexion(): PDO
 {
     $host = "localhost";

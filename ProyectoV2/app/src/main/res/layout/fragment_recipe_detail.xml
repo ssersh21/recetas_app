@@ -227,6 +227,18 @@
                 android:text="Cocinar con manos libres"
                 app:icon="@drawable/ic_mic" />
 
+            <!-- Programar la receta en el calendario (fecha, tiempo de comida y hora) -->
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btn_schedule_recipe"
+                style="@style/Widget.Material3.Button.OutlinedButton"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="12dp"
+                android:text="Programar en el calendario"
+                android:textColor="@color/green_normal"
+                app:icon="@drawable/ic_calendar"
+                app:iconTint="@color/green_normal" />
+
             <TextView
                 android:id="@+id/tv_detail_steps"
                 android:layout_width="match_parent"
