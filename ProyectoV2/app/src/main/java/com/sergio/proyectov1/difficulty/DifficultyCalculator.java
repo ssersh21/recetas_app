@@ -12,22 +12,13 @@ public final class DifficultyCalculator {
     public static final String INTERMEDIO = "intermedio";
     public static final String AVANZADO = "avanzado";
 
-    // Puntos por técnica según su nivel
-    private static final int PUNTOS_BASICA = 1;
-    private static final int PUNTOS_INTERMEDIA = 3;
-    private static final int PUNTOS_AVANZADA = 6;
-
-    // Umbrales del puntaje total
-    private static final int UMBRAL_INTERMEDIO = 6;
-    private static final int UMBRAL_AVANZADO = 15;
-
     private DifficultyCalculator() {
     }
 
     public static final class Result {
         public final String nivel;
-        public final int puntaje;
-        public final int puntosPasos;
+        public final int puntaje;      // nivel máximo detectado (0 a 3)
+        public final int puntosPasos;  // ya no se usa: la dificultad depende solo de las técnicas
         public final int totalPasos;
         public final List<TechniqueDictionary.Technique> tecnicas;
 
@@ -72,49 +63,25 @@ public final class DifficultyCalculator {
 
         List<TechniqueDictionary.Technique> detectadas = new ArrayList<>();
         int maxNivel = 0;
-        int puntosTecnicas = 0;
 
         for (TechniqueDictionary.Technique t : TechniqueDictionary.getAll()) {
             if (aparece(texto, t)) {
                 detectadas.add(t);
                 maxNivel = Math.max(maxNivel, t.nivel);
-                puntosTecnicas += puntosDeNivel(t.nivel);
             }
         }
 
-        int puntosPasos = puntosPorCantidadDePasos(validos.size());
-        int puntaje = puntosTecnicas + puntosPasos;
-
+        // RQNF2.10: el nivel más alto entre las técnicas detectadas; sin técnicas, Principiante
         String nivel;
-        if (maxNivel == TechniqueDictionary.AVANZADA
-                || puntaje >= UMBRAL_AVANZADO) {
+        if (maxNivel == TechniqueDictionary.AVANZADA) {
             nivel = AVANZADO;
-        } else if (maxNivel == TechniqueDictionary.INTERMEDIA
-                || puntaje >= UMBRAL_INTERMEDIO) {
+        } else if (maxNivel == TechniqueDictionary.INTERMEDIA) {
             nivel = INTERMEDIO;
         } else {
             nivel = PRINCIPIANTE;
         }
 
-        return new Result(nivel, puntaje, puntosPasos, validos.size(), detectadas);
-    }
-
-    private static int puntosDeNivel(int nivel) {
-        switch (nivel) {
-            case TechniqueDictionary.AVANZADA:
-                return PUNTOS_AVANZADA;
-            case TechniqueDictionary.INTERMEDIA:
-                return PUNTOS_INTERMEDIA;
-            default:
-                return PUNTOS_BASICA;
-        }
-    }
-
-    private static int puntosPorCantidadDePasos(int pasos) {
-        if (pasos >= 13) return 5;
-        if (pasos >= 9) return 3;
-        if (pasos >= 6) return 1;
-        return 0;
+        return new Result(nivel, maxNivel, 0, validos.size(), detectadas);
     }
 
     private static boolean aparece(String texto, TechniqueDictionary.Technique t) {

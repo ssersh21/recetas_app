@@ -35,7 +35,7 @@ import java.util.Locale;
 
 /**
  * Manos libres: muestra un paso a la vez, lo lee en voz alta (TextToSpeech) y
- * escucha comandos (SpeechRecognizer): "siguiente", "anterior", "repetir", "salir".
+ * escucha comandos (SpeechRecognizer): "siguiente"/"avanza", "anterior"/"atrás", "repetir", "salir".
  * El micrófono se activa y desactiva con el botón; la pantalla no se apaga.
  */
 public class HandsFreeFragment extends Fragment {
@@ -72,7 +72,7 @@ public class HandsFreeFragment extends Fragment {
                     setMic(true);
                 } else {
                     Toast.makeText(requireContext(),
-                            "Sin permiso de micrófono puedes usar los botones", Toast.LENGTH_LONG).show();
+                            "El modo manos libres requiere permiso de micrófono", Toast.LENGTH_LONG).show();
                 }
             });
 
@@ -162,12 +162,16 @@ public class HandsFreeFragment extends Fragment {
 
     private void go(int index) {
         if (steps.isEmpty()) return;
+        // RQNF7.2.2 y RQNF7.3.2: en el último o el primer paso se queda donde está
         if (index >= steps.size()) {
-            status("¡Terminaste la receta! Di «salir» o toca la flecha para volver.");
-            say("¡Terminaste la receta! Buen provecho.");
+            notice("Último paso de la receta");
             return;
         }
-        current = Math.max(0, index);
+        if (index < 0) {
+            notice("Primer paso de la receta");
+            return;
+        }
+        current = index;
         show();
         speakCurrent();
     }
@@ -232,7 +236,7 @@ public class HandsFreeFragment extends Fragment {
         recognizer = SpeechRecognizer.createSpeechRecognizer(requireContext());
         recognizer.setRecognitionListener(new RecognitionListener() {
             @Override public void onReadyForSpeech(Bundle params) {
-                status("Escuchando… di «siguiente», «anterior», «repetir» o «salir»");
+                status("Escuchando… di «siguiente», «avanza», «anterior», «atrás», «repetir» o «salir»");
             }
             @Override public void onBeginningOfSpeech() { }
             @Override public void onRmsChanged(float rmsdB) { }
@@ -275,7 +279,7 @@ public class HandsFreeFragment extends Fragment {
         if (heard == null) return false;
         for (String raw : heard) {
             String t = normalize(raw);
-            if (t.contains("siguiente") || t.contains("adelante") || t.contains("proximo") || t.contains("listo")) {
+            if (t.contains("siguiente") || t.contains("avanza") || t.contains("adelante") || t.contains("proximo")) {
                 go(current + 1);
                 return true;
             }
@@ -292,7 +296,8 @@ public class HandsFreeFragment extends Fragment {
                 return true;
             }
         }
-        status("No entendí «" + heard.get(0) + "». Di «siguiente», «anterior», «repetir» o «salir»");
+        // RQNF7.4: el mensaje dura 2 segundos y el micrófono sigue escuchando
+        notice("Comando no reconocido");
         return false;
     }
 
@@ -300,6 +305,20 @@ public class HandsFreeFragment extends Fragment {
         String n = Normalizer.normalize(s.toLowerCase(Locale.ROOT), Normalizer.Form.NFD);
         return n.replaceAll("\\p{InCombiningDiacriticalMarks}+", "");
     }
+
+    /** Mensaje temporal (2 segundos) que también se dice en voz alta. */
+    private void notice(String text) {
+        status(text);
+        say(text);
+        if (tvStatus != null) {
+            tvStatus.removeCallbacks(restoreStatus);
+            tvStatus.postDelayed(restoreStatus, 2000);
+        }
+    }
+
+    private final Runnable restoreStatus = () -> status(micOn
+            ? "Escuchando… di «siguiente», «avanza», «anterior», «atrás», «repetir» o «salir»"
+            : "Activa la voz para cambiar de paso sin tocar el teléfono");
 
     private void status(String text) {
         if (tvStatus != null) tvStatus.setText(text);

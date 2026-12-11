@@ -129,6 +129,8 @@ public class HomeFragment extends Fragment implements RecipeAdapter.OnRecipeClic
     }
 
     private void search(String query) {
+        // RQNF11.1.1: se busca a partir de 2 caracteres
+        if (query.length() == 1) query = "";
         currentQuery = query;
         recipeViewModel.cargarRecetasDeOtros(query, com.sergio.proyectov1.api.ApiHelper.userId(requireContext()));
     }
@@ -152,13 +154,17 @@ public class HomeFragment extends Fragment implements RecipeAdapter.OnRecipeClic
     private void render() {
         if (!isAdded()) return;
 
+        // RQNF2.15: rápidas < 30 min, medianas 30 a 60, largas > 60 (se combinan con "o")
         boolean quick = checked(R.id.chip_quick);
+        boolean medium = checked(R.id.chip_medium);
+        boolean longer = checked(R.id.chip_long);
+        boolean anyTime = quick || medium || longer;
         boolean healthy = checked(R.id.chip_healthy);
         boolean beginner = checked(R.id.chip_beginner);
         boolean intermediate = checked(R.id.chip_intermediate);
         boolean advanced = checked(R.id.chip_advanced);
         boolean anyLevel = beginner || intermediate || advanced;
-        boolean filtering = !currentQuery.isEmpty() || quick || healthy || anyLevel;
+        boolean filtering = !currentQuery.isEmpty() || anyTime || healthy || anyLevel;
 
         if (!filtering) {
             List<Category> categories = buildCategories(lastLoaded);
@@ -171,7 +177,11 @@ public class HomeFragment extends Fragment implements RecipeAdapter.OnRecipeClic
 
         List<Recipe> results = new ArrayList<>();
         for (Recipe r : lastLoaded) {
-            if (quick && !(r.getTimeMinutes() > 0 && r.getTimeMinutes() <= 30)) continue;
+            if (anyTime) {
+                int min = r.getTimeMinutes();
+                boolean match = (quick && min < 30) || (medium && min >= 30 && min <= 60) || (longer && min > 60);
+                if (!match) continue;
+            }
             // "Saludable" la pone el servidor según las calorías por porción
             if (healthy && !r.hasTag("Saludable")) continue;
             if (anyLevel) {
@@ -184,10 +194,13 @@ public class HomeFragment extends Fragment implements RecipeAdapter.OnRecipeClic
             results.add(r);
         }
 
+        // RQNF11.1.2: resultados de mayor a menor calificación
+        results.sort((a, b) -> Double.compare(b.getRatingAverage(), a.getRatingAverage()));
+
         rvMain.setVisibility(View.GONE);
         rvResults.setVisibility(results.isEmpty() ? View.GONE : View.VISIBLE);
         rvResults.setAdapter(new RecipeAdapter(results, this));
-        showEmpty(results.isEmpty() ? "No encontramos recetas con esa búsqueda o filtros" : null);
+        showEmpty(results.isEmpty() ? "No se encontraron recetas" : null);
     }
 
     private void showEmpty(String message) {
@@ -232,7 +245,7 @@ public class HomeFragment extends Fragment implements RecipeAdapter.OnRecipeClic
 
         for (Recipe recipe : recipes) {
             int minutes = recipe.getTimeMinutes();
-            if (minutes > 0 && minutes <= 30) quick.add(recipe);
+            if (minutes > 0 && minutes < 30) quick.add(recipe);
             if ("principiante".equals(recipe.getDifficulty())) beginner.add(recipe);
             if (recipe.getRatingCount() > 0) rated.add(recipe);
         }
@@ -241,7 +254,7 @@ public class HomeFragment extends Fragment implements RecipeAdapter.OnRecipeClic
                 Double.compare(b.getRatingAverage(), a.getRatingAverage()));
 
         if (!rated.isEmpty()) categories.add(new Category("Mejor calificadas", rated));
-        if (!quick.isEmpty()) categories.add(new Category("Rápidas (30 min o menos)", quick));
+        if (!quick.isEmpty()) categories.add(new Category("Rápidas (menos de 30 min)", quick));
         if (!beginner.isEmpty()) categories.add(new Category("Para principiantes", beginner));
 
         return categories;

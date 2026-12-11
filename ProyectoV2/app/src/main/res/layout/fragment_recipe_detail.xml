@@ -79,6 +79,23 @@
                 android:layout_marginBottom="8dp"
                 android:visibility="gone" />
 
+            <TextView
+
+                android:id="@+id/tv_detail_description"
+
+                android:layout_width="match_parent"
+
+                android:layout_height="wrap_content"
+
+                android:textSize="15sp"
+
+                android:textColor="@color/gris_obscuro"
+
+                android:layout_marginBottom="12dp"
+
+                android:visibility="gone" />
+
+
             <com.google.android.material.chip.ChipGroup
                 android:id="@+id/chip_detail_tags"
                 android:layout_width="match_parent"

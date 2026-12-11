@@ -69,7 +69,7 @@ function analizarSafeSearch(string $bytes): array
         CURLOPT_HTTPHEADER => ['Content-Type: application/json'],
         CURLOPT_RETURNTRANSFER => true,
         CURLOPT_CONNECTTIMEOUT => 10,
-        CURLOPT_TIMEOUT => 20,
+        CURLOPT_TIMEOUT => 10,   // RQNF12.7: si no responde en 10 s, la imagen va a revisión
     ]);
     $respuesta = curl_exec($ch);
     $codigo = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
@@ -148,7 +148,7 @@ function resultadoModeracion(PDO $pdo, ?string $ruta, int $idUsuario, ?string $r
     if ($ruta === $rutaActual) {
         return $fila ? $fila['resultado'] : 'aprobada';
     }
-    if (!$fila || (int)$fila['id_usuario'] !== $idUsuario || $fila['resultado'] === 'rechazada') {
+    if (!$fila || (int)$fila['id_usuario'] !== $idUsuario || in_array($fila['resultado'], ['rechazada', 'resubida'], true)) {
         throw new Exception("La imagen no es válida; súbela de nuevo");
     }
     return $fila['resultado'];

@@ -30,8 +30,8 @@ if ($nombre === "" || $correo === "" || $contrasena === "") {
 if (!filter_var($correo, FILTER_VALIDATE_EMAIL)) {
     responderJson(400, ["success" => false, "message" => "El correo no es válido"]);
 }
-if (mb_strlen($contrasena) < 6) {
-    responderJson(400, ["success" => false, "message" => "La contraseña debe tener al menos 6 caracteres"]);
+if (($error = errorContrasena($contrasena)) !== null) {
+    responderJson(400, ["success" => false, "message" => $error]);
 }
 if (mb_strlen($nombre) > 100 || mb_strlen($correo) > 150) {
     responderJson(400, ["success" => false, "message" => "El nombre o el correo son demasiado largos"]);
@@ -54,7 +54,7 @@ try {
     $stmt->execute([
         ':nombre' => $nombre,
         ':correo' => $correo,
-        ':contrasena' => password_hash($contrasena, PASSWORD_DEFAULT)
+        ':contrasena' => cifrarContrasena($contrasena)
     ]);
 
     $id = (int)$pdo->lastInsertId();

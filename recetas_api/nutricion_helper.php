@@ -245,6 +245,8 @@ function actualizarNutricionYEtiquetas(PDO $pdo, int $idReceta): ?array
     guardarEtiquetas($pdo, $idReceta, [], [
         'calorias_porcion' => $n['calorias_porcion'] ?? null,
         'proteinas_porcion' => $n['proteinas_porcion'] ?? null,
+        'carbohidratos_porcion' => $n['carbohidratos_porcion'] ?? null,
+        'grasas_porcion' => $n['grasas_porcion'] ?? null,
         'tiempo_estimado' => $tiempo,
     ]);
 

@@ -57,7 +57,7 @@ public class RecipeAdapter extends RecyclerView.Adapter<RecipeAdapter.RecipeView
         if (holder.tvRatingNum != null) {
             holder.tvRatingNum.setText(hasVotes
                     ? String.format(Locale.getDefault(), "%.1f", rating)
-                    : "Nueva");
+                    : "Sin calificaciones");
         }
 
         holder.itemView.setOnClickListener(v -> {

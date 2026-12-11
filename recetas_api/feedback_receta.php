@@ -81,6 +81,12 @@ try {
     $accion = $_POST["accion"] ?? "";
 
     if ($accion === "calificar") {
+        // RQNF8.1.2: el autor no puede calificar su propia receta
+        $stmt = $pdo->prepare("SELECT id_usuario FROM receta WHERE id_receta = ?");
+        $stmt->execute([$idReceta]);
+        if ((int)$stmt->fetchColumn() === $idUsuario) {
+            responderJson(403, ["success" => false, "message" => "No puedes calificar tu propia receta"]);
+        }
         $valor = (int)($_POST["calificacion"] ?? 0);
         if ($valor < 1 || $valor > 5) {
             responderJson(400, ["success" => false, "message" => "La calificación debe ser de 1 a 5"]);

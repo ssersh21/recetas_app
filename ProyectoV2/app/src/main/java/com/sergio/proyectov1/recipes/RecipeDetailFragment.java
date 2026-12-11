@@ -154,6 +154,12 @@ public class RecipeDetailFragment extends Fragment {
     // ============================================================
 
     private void showAuthorTagsAndUtensils(View view) {
+        TextView tvDescription = view.findViewById(R.id.tv_detail_description);
+        if (recipe.getDescription() != null && !recipe.getDescription().trim().isEmpty()) {
+            tvDescription.setText(recipe.getDescription().trim());
+            tvDescription.setVisibility(View.VISIBLE);
+        }
+
         TextView tvAuthor = view.findViewById(R.id.tv_detail_author);
         if (recipe.getAuthor() != null && !recipe.getAuthor().isEmpty()) {
             tvAuthor.setText("Por " + recipe.getAuthor());
@@ -373,11 +379,12 @@ public class RecipeDetailFragment extends Fragment {
                 .show();
     }
 
-    /** "2026-11-27 09:25:51" -> "27/11/2026" */
+    /** RQNF8.4: "2026-11-27 09:25:51" -> "27/11/2026 09:25" */
     private static String prettyDate(String sqlDate) {
         if (sqlDate == null || sqlDate.length() < 10) return "";
         String[] p = sqlDate.substring(0, 10).split("-");
-        return p.length == 3 ? p[2] + "/" + p[1] + "/" + p[0] : sqlDate;
+        String date = p.length == 3 ? p[2] + "/" + p[1] + "/" + p[0] : sqlDate;
+        return sqlDate.length() >= 16 ? date + " " + sqlDate.substring(11, 16) : date;
     }
 
     // ============================================================
@@ -404,6 +411,14 @@ public class RecipeDetailFragment extends Fragment {
         if (recipe == null || rbRating == null || btnReport == null) return;
 
         feedbackStore = new RecipeFeedbackStore(requireContext());
+
+        // RQNF8.1.2: el autor no califica su propia receta (solo ve el promedio)
+        boolean own = recipe.getOwnerId() > 0
+                && recipe.getOwnerId() == com.sergio.proyectov1.api.ApiHelper.userId(requireContext());
+        if (own) {
+            rbRating.setIsIndicator(true);
+            rbRating.setRating((float) recipe.getRatingAverage());
+        }
 
         if (recipe.getId() <= 0) {
             rbRating.setIsIndicator(true);
@@ -446,7 +461,7 @@ public class RecipeDetailFragment extends Fragment {
         tvRatingLabel.setText(total > 0
                 ? String.format(Locale.getDefault(), "Valoración: %.1f (%d %s)",
                         average, total, total == 1 ? "voto" : "votos")
-                : "Valoración de la receta (sin votos)");
+                : "Sin calificaciones");
     }
 
     private void showReportDialog() {

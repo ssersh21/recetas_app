@@ -111,6 +111,7 @@ public class AdminModerationFragment extends Fragment {
         til.setHint(required ? "Motivo del rechazo" : "Motivo (opcional)");
         TextInputEditText input = new TextInputEditText(til.getContext());
         input.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_SENTENCES);
+        input.setFilters(new android.text.InputFilter[]{new android.text.InputFilter.LengthFilter(250)});
         til.addView(input);
         FrameLayout box = new FrameLayout(requireContext());
         int pad = (int) (20 * getResources().getDisplayMetrics().density);
@@ -126,8 +127,13 @@ public class AdminModerationFragment extends Fragment {
                 .create();
         dialog.setOnShowListener(d -> dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
             String reason = input.getText() == null ? "" : input.getText().toString().trim();
-            if (required && reason.isEmpty()) {
-                til.setError("Escribe el motivo");
+            // RQNF13.4: al rechazar, motivo de 10 a 250 caracteres
+            if (required && (reason.length() < 10 || reason.length() > 250)) {
+                til.setError("El motivo debe tener de 10 a 250 caracteres");
+                return;
+            }
+            if (reason.length() > 250) {
+                til.setError("Máximo 250 caracteres");
                 return;
             }
             dialog.dismiss();

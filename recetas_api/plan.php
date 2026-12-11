@@ -101,7 +101,12 @@ try {
     if ($accion === 'asignar') {
         $idReceta = (int)($_POST['id_receta'] ?? 0);
         $hora = trim($_POST['hora'] ?? '');
-        if ($hora !== '' && !preg_match('/^([01]\d|2[0-3]):[0-5]\d$/', $hora)) {
+        // RQNF6.1.1: siempre se guarda una hora (si no llega, la habitual de ese tiempo de comida)
+        if ($hora === '') {
+            $hora = ['Desayuno' => '08:00', 'Colación matutina' => '11:00', 'Comida' => '14:00',
+                'Colación vespertina' => '17:00', 'Cena' => '20:00'][$tiempo];
+        }
+        if (!preg_match('/^([01]\d|2[0-3]):[0-5]\d$/', $hora)) {
             responderJson(400, ["success" => false, "message" => "Hora no válida (usa HH:MM)"]);
         }
         $stmt = $pdo->prepare("SELECT 1 FROM receta WHERE id_receta = ?");
@@ -115,7 +120,7 @@ try {
             VALUES (?, ?, ?, ?, ?, 0)
             ON DUPLICATE KEY UPDATE id_receta = VALUES(id_receta), hora = VALUES(hora), cocinada = 0, porciones = 1.0
         ");
-        $stmt->execute([$idUsuario, $fecha, $tiempo, $hora === '' ? null : $hora, $idReceta]);
+        $stmt->execute([$idUsuario, $fecha, $tiempo, $hora, $idReceta]);
         responderJson(200, ["success" => true, "message" => "Receta agregada al plan"]);
     }
 

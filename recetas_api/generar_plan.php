@@ -11,7 +11,7 @@
  *  - Proteína mínima diaria: 0.8 g/kg (1.6 g/kg si el objetivo es ganar músculo).
  *  - Se excluyen recetas con ingredientes a los que es alérgico o que le disgustan.
  *  - Se priorizan recetas cuyos ingredientes están en su alacena y de su nivel de cocina.
- *  - Porciones sugeridas (0.5 a 2) para acercarse a la meta de cada tiempo.
+ *  - Siempre 1 porción, dentro de ±10 % de la meta del tiempo (si ninguna cumple, la más cercana).
  *  - No repite receta en el mismo día.
  *
  * Respuesta: {"success":true,"message":"...","resumen":{...}}  (el plan se lee con plan.php)
@@ -29,6 +29,9 @@ const DISTRIBUCION = [
     5 => ['Desayuno' => 0.25, 'Colación matutina' => 0.10, 'Comida' => 0.30, 'Colación vespertina' => 0.10, 'Cena' => 0.25],
     3 => ['Desayuno' => 0.30, 'Comida' => 0.40, 'Cena' => 0.30],
 ];
+// RQNF6.1.1: todo lo agendado lleva hora; el generador pone una por omisión (se puede cambiar)
+const HORA_POR_TIEMPO = ['Desayuno' => '08:00', 'Colación matutina' => '11:00', 'Comida' => '14:00',
+    'Colación vespertina' => '17:00', 'Cena' => '20:00'];
 const NIVELES = ['principiante' => 1, 'intermedio' => 2, 'avanzado' => 3];
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
@@ -128,16 +131,19 @@ try {
     $stmt = $pdo->prepare("SELECT tiempo, id_receta FROM plan_comida WHERE id_usuario = ? AND fecha = ?");
     $stmt->execute([$idUsuario, $fecha]);
     $yaEnElDia = [];
+    $actual = null; // RQNF9.8: la receta regenerada debe ser distinta de la actual
     foreach ($stmt->fetchAll(PDO::FETCH_ASSOC) as $f) {
         if ($f['tiempo'] !== $soloTiempo) $yaEnElDia[(int)$f['id_receta']] = true;
+        else $actual = (int)$f['id_receta'];
     }
 
     // ---------------------------------------------------------------- Elección
     $usadas = $soloTiempo !== '' ? $yaEnElDia : [];
     $guardar = $pdo->prepare("
-        INSERT INTO plan_comida (id_usuario, fecha, tiempo, id_receta, porciones, cocinada)
-        VALUES (?, ?, ?, ?, ?, 0)
-        ON DUPLICATE KEY UPDATE id_receta = VALUES(id_receta), porciones = VALUES(porciones), cocinada = 0
+        INSERT INTO plan_comida (id_usuario, fecha, tiempo, hora, id_receta, porciones, cocinada)
+        VALUES (?, ?, ?, ?, ?, ?, 0)
+        ON DUPLICATE KEY UPDATE id_receta = VALUES(id_receta), porciones = VALUES(porciones), cocinada = 0,
+            hora = COALESCE(hora, VALUES(hora))
     ");
 
     $pdo->beginTransaction();
@@ -145,26 +151,31 @@ try {
         if ($soloTiempo !== '' && $tiempo !== $soloTiempo) continue;
         $meta = $calorias * $porcentaje;
 
+        // Sin repetir recetas en el día (si ya no quedan, se permite repetir) y,
+        // al regenerar, nunca la misma que ya tenía ese tiempo
+        $disponibles = array_filter($candidatas, static fn($r) =>
+            (int)$r['id_receta'] !== $actual && !isset($usadas[(int)$r['id_receta']]), ARRAY_FILTER_USE_BOTH);
+        if (!$disponibles) {
+            $disponibles = array_filter($candidatas, static fn($r) => (int)$r['id_receta'] !== $actual);
+        }
+        if (!$disponibles) continue;
+
+        // RQNF9.3: siempre 1 porción; dentro de ±10 % de la meta del tiempo.
+        // RQNF9.5: entre las que cumplen, la de mayor % de ingredientes en la alacena.
+        // Si ninguna cumple, la de menor diferencia.
         $mejor = null;
-        $mejorPuntaje = INF;
-        foreach ($candidatas as $id => $r) {
-            if (isset($usadas[$id]) && count($usadas) < count($candidatas)) continue;
-            $kcal = (float)$r['calorias_porcion'];
-            // Porciones en pasos de 0.5 para acercarse a la meta del tiempo
-            $porciones = max(0.5, min(2.0, round($meta / $kcal * 2) / 2));
-            $diferencia = abs($kcal * $porciones - $meta) / $meta;
-            $puntaje = $diferencia
-                - 0.15 * $r['alacena']                                            // usa lo que hay en casa
-                - 0.05 * min(1, (float)$r['proteinas_porcion'] * $porciones / 30) // un poco de proteína
-                + mt_rand(0, 100) / 1000;                                         // variedad al regenerar
-            if ($puntaje < $mejorPuntaje) {
-                $mejorPuntaje = $puntaje;
-                $mejor = [$id, $porciones];
+        $mejorClave = null;
+        foreach ($disponibles as $id => $r) {
+            $diferencia = abs((float)$r['calorias_porcion'] - $meta) / $meta;
+            $cumple = $diferencia <= 0.10;
+            $clave = [$cumple ? 0 : 1, $cumple ? -$r['alacena'] : 0, $diferencia, mt_rand()];
+            if ($mejorClave === null || $clave < $mejorClave) {
+                $mejorClave = $clave;
+                $mejor = $id;
             }
         }
-        if ($mejor === null) continue;
-        $usadas[$mejor[0]] = true;
-        $guardar->execute([$idUsuario, $fecha, $tiempo, $mejor[0], $mejor[1]]);
+        $usadas[$mejor] = true;
+        $guardar->execute([$idUsuario, $fecha, $tiempo, HORA_POR_TIEMPO[$tiempo], $mejor, 1]);
     }
     $pdo->commit();
 

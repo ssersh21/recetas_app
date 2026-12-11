@@ -93,7 +93,7 @@ public class CreateRecipeFragment extends Fragment {
     @Nullable
     private JSONObject pendingRequest;
 
-    private EditText etName, etPortions, etTime, etUtensils;
+    private EditText etName, etPortions, etTime, etUtensils, etDescription;
     private LinearLayout containerIngredients, containerCondiments, containerSteps;
     private Button btnAddIngredient, btnAddCondiment, btnAddStep, btnSave, btnSelectImage;
     private ImageView ivRecipeImage;
@@ -184,6 +184,7 @@ public class CreateRecipeFragment extends Fragment {
         btnSave.setOnClickListener(v -> saveRecipe());
 
         etTags = view.findViewById(R.id.et_tags);
+        etDescription = view.findViewById(R.id.et_description);
         etUtensils.setOnClickListener(v -> showUtensilSelector());
 
         // Cuando termina el cálculo nutricional se envía la receta
@@ -218,6 +219,7 @@ public class CreateRecipeFragment extends Fragment {
     private void fillForEdit(RecipeDto r) {
         btnSave.setText("Guardar cambios");
         etName.setText(r.nombre);
+        etDescription.setText(r.descripcion == null ? "" : r.descripcion);
         etPortions.setText(String.valueOf(r.porciones));
         etTime.setText(String.valueOf(r.tiempo_estimado));
 
@@ -686,9 +688,9 @@ public class CreateRecipeFragment extends Fragment {
         String timeText = etTime.getText().toString().trim();
         String utensils = etUtensils.getText().toString().trim();
 
-        // Validar nombre
-        if (name.isEmpty()) {
-            etName.setError("Ingresa el nombre de la receta");
+        // RQNF2.6.1: nombre de 3 a 100 caracteres
+        if (name.length() < 3 || name.length() > 100) {
+            etName.setError("El nombre debe tener de 3 a 100 caracteres");
             etName.requestFocus();
             return;
         }
@@ -715,6 +717,36 @@ public class CreateRecipeFragment extends Fragment {
             time = Integer.parseInt(timeText);
         } catch (NumberFormatException e) {
             showToast("Las porciones y el tiempo deben ser números");
+            return;
+        }
+
+        // RQNF2.4 y RQNF2.6.1: porciones de 1 a 20 y tiempo de 1 a 600 minutos
+        if (portions < 1 || portions > 20) {
+            etPortions.setError("Las porciones deben ser de 1 a 20");
+            etPortions.requestFocus();
+            return;
+        }
+        if (time < 1 || time > 600) {
+            etTime.setError("El tiempo debe ser de 1 a 600 minutos");
+            etTime.requestFocus();
+            return;
+        }
+        // RQNF2.6.1: la imagen principal es obligatoria
+        if (selectedImageUri == null && existingImagePath == null) {
+            showToast("Agrega la imagen principal de la receta");
+            return;
+        }
+        // RQNF2.6.1: al menos un ingrediente principal
+        boolean hasMain = false;
+        for (int i = 0; i < containerIngredients.getChildCount(); i++) {
+            Spinner type = containerIngredients.getChildAt(i).findViewById(R.id.spinner_ingredient_type);
+            if (type == null || type.getSelectedItem() == null
+                    || !type.getSelectedItem().toString().toLowerCase().contains("complementario")) {
+                hasMain = true;
+            }
+        }
+        if (!hasMain) {
+            showToast("Agrega al menos un ingrediente principal");
             return;
         }
 
@@ -989,7 +1021,7 @@ public class CreateRecipeFragment extends Fragment {
             requestJson.put("porciones", portions);
             requestJson.put("tiempo_estimado", time);
             requestJson.put("nivel_dificultad", difficulty.nivel != null ? difficulty.nivel.toLowerCase() : "principiante");
-            requestJson.put("descripcion", "");
+            requestJson.put("descripcion", etDescription.getText().toString().trim());
 
             // Ingredientes
             JSONArray jsonIngredientes = new JSONArray();
@@ -1181,6 +1213,7 @@ public class CreateRecipeFragment extends Fragment {
         etPortions.setText("");
         etTime.setText("");
         etTags.setText("");
+        etDescription.setText("");
         selectedUtensils.clear();
         showSelectedUtensils();
         selectedImageUri = null;

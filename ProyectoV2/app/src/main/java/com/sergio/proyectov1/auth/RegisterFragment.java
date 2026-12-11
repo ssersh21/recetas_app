@@ -89,14 +89,22 @@ public class RegisterFragment extends Fragment {
             return;
         }
 
+        if (!android.util.Patterns.EMAIL_ADDRESS.matcher(email).matches()) {
+            etEmail.setError("El correo no es válido");
+            etEmail.requestFocus();
+            return;
+        }
+
         if (password.isEmpty()) {
             etPassword.setError("Ingresa tu contraseña");
             etPassword.requestFocus();
             return;
         }
 
-        if (password.length() < 6) {
-            etPassword.setError("Mínimo 6 caracteres");
+        // RQNF1.1: 8 caracteres, una mayúscula, un número y un símbolo
+        if (password.length() < 8 || !password.matches(".*\\p{Lu}.*") || !password.matches(".*\\d.*")
+                || !password.matches(".*[^\\p{L}\\d\\s].*")) {
+            etPassword.setError("Mínimo 8 caracteres, con una mayúscula, un número y un símbolo");
             etPassword.requestFocus();
             return;
         }

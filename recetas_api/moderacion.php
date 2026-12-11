@@ -10,7 +10,7 @@
  * POST id_admin, id_moderacion, accion:
  *   aprobar   -> la receta se publica y se avisa al autor
  *   rechazar  -> motivo obligatorio; se borra la imagen, la receta queda 'rechazada' y el autor recibe el motivo
- *   resubir   -> se borra la imagen y la receta queda como borrador hasta que el autor suba otra
+ *   resubir   -> se borra la imagen y la receta queda "pendiente_resubida" hasta que el autor suba otra
  */
 ob_start();
 error_reporting(0);
@@ -96,15 +96,22 @@ try {
     }
 
     if ($accion === 'rechazar' || $accion === 'resubir') {
-        if ($accion === 'rechazar' && $motivo === '') {
-            responderJson(400, ["success" => false, "message" => "Escribe el motivo del rechazo"]);
+        // RQNF13.4: motivo obligatorio al rechazar, de 10 a 250 caracteres (texto plano)
+        $motivo = trim(strip_tags($motivo));
+        if ($accion === 'rechazar' && (mb_strlen($motivo) < 10 || mb_strlen($motivo) > 250)) {
+            responderJson(400, ["success" => false, "message" => "El motivo debe tener de 10 a 250 caracteres"]);
         }
-        $motivo = mb_substr($motivo !== '' ? $motivo : 'Se necesita otra imagen', 0, 255);
-        $nuevoEstado = $accion === 'rechazar' ? 'rechazada' : 'borrador';
+        if (mb_strlen($motivo) > 250) {
+            responderJson(400, ["success" => false, "message" => "El motivo puede tener máximo 250 caracteres"]);
+        }
+        $motivo = $motivo !== '' ? $motivo : 'Se necesita otra imagen';
+        // RQNF13.5 y RQNF13.7: la resubida se registra como decisión propia
+        $nuevoEstado = $accion === 'rechazar' ? 'rechazada' : 'pendiente_resubida';
+        $resultado = $accion === 'rechazar' ? 'rechazada' : 'resubida';
 
         $pdo->beginTransaction();
-        $pdo->prepare("UPDATE moderacion_imagen SET resultado = 'rechazada', motivo = ?, revisado_por = ?, fecha_revision = NOW() WHERE id_moderacion = ?")
-            ->execute([$motivo, $idAdmin, $idModeracion]);
+        $pdo->prepare("UPDATE moderacion_imagen SET resultado = ?, motivo = ?, revisado_por = ?, fecha_revision = NOW() WHERE id_moderacion = ?")
+            ->execute([$resultado, $motivo, $idAdmin, $idModeracion]);
         $pdo->prepare("UPDATE receta SET estado = ?, imagen = NULL WHERE id_receta = ?")
             ->execute([$nuevoEstado, $idReceta]);
         $mensaje = $accion === 'rechazar'

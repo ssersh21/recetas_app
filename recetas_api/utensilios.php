@@ -26,6 +26,7 @@ try {
             FROM utensilio u
             LEFT JOIN usuario_utensilio uu
                    ON uu.id_utensilio = u.id_utensilio AND uu.id_usuario = ?
+            WHERE u.activo = 1   -- RQNF5.2: solo el catálogo de 12 herramientas
             ORDER BY u.nombre
         ");
         $stmt->execute([$idUsuario]);
@@ -56,7 +57,7 @@ try {
     $pdo->prepare("DELETE FROM usuario_utensilio WHERE id_usuario = ?")->execute([$idUsuario]);
     $stmt = $pdo->prepare("
         INSERT IGNORE INTO usuario_utensilio (id_usuario, id_utensilio)
-        SELECT ?, id_utensilio FROM utensilio WHERE id_utensilio = ?
+        SELECT ?, id_utensilio FROM utensilio WHERE id_utensilio = ? AND activo = 1
     ");
     foreach ($ids as $id) {
         $stmt->execute([$idUsuario, $id]);

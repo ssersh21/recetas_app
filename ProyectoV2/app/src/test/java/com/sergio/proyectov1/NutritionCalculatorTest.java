@@ -31,7 +31,7 @@ public class NutritionCalculatorTest {
     @Test
     public void goalsAdjustTdee() {
         double tdee = 2500;
-        assertEquals(2000, NutritionCalculator.dailyTarget(tdee, NutritionCalculator.GOAL_LOSE, true), 0);
+        assertEquals(2100, NutritionCalculator.dailyTarget(tdee, NutritionCalculator.GOAL_LOSE, true), 0);
         assertEquals(2800, NutritionCalculator.dailyTarget(tdee, NutritionCalculator.GOAL_GAIN, true), 0);
         assertEquals(2500, NutritionCalculator.dailyTarget(tdee, NutritionCalculator.GOAL_HEALTHY, true), 0);
         assertEquals(2500, NutritionCalculator.dailyTarget(tdee, NutritionCalculator.GOAL_EXPLORER, true), 0);
@@ -39,7 +39,7 @@ public class NutritionCalculatorTest {
 
     @Test
     public void loseWeightNeverBelowSafetyFloor() {
-        // TDEE 1500 mujer: 1500-500=1000, el piso es 1200
+        // TDEE 1500 mujer: 1500-400=1100, el piso es 1200
         assertEquals(1200, NutritionCalculator.dailyTarget(1500, NutritionCalculator.GOAL_LOSE, false), 0);
         // Si el propio TDEE ya es menor que el piso, no se recorta más
         assertEquals(1100, NutritionCalculator.dailyTarget(1100, NutritionCalculator.GOAL_LOSE, false), 0);

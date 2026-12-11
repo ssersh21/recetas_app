@@ -220,7 +220,7 @@ public class PlanFragment extends Fragment {
                 if (meal.getCalories() > 0) {
                     String portions = meal.getPortions() == 1 ? "1 porción"
                             : com.sergio.proyectov1.models.RecipeMapper.formatQuantity(meal.getPortions()) + " porciones";
-                    tvMacros.setText(String.format(Locale.getDefault(), "%s · P %.0f g · C %.0f g · G %.0f g",
+                    tvMacros.setText(String.format(Locale.getDefault(), "%s · P %.1f g · C %.1f g · G %.1f g",
                             portions, meal.getProtein(), meal.getCarbs(), meal.getFats()));
                     tvMacros.setVisibility(View.VISIBLE);
                 }
@@ -261,12 +261,12 @@ public class PlanFragment extends Fragment {
         // Resumen nutricional del día (propuesta: calorías, proteínas, carbohidratos y grasas)
         String summary = String.format(Locale.getDefault(), "Planeado: %.0f de %.0f kcal", total, goal);
         if (total > 0) {
-            summary += String.format(Locale.getDefault(), "\nProteína: %.0f g", protein);
+            summary += String.format(Locale.getDefault(), "\nProteína: %.1f g", protein);
             if (minProtein > 0) {
                 summary += String.format(Locale.getDefault(), " (mínimo %.0f g%s)", minProtein,
                         protein >= minProtein ? " ✓" : ", te falta");
             }
-            summary += String.format(Locale.getDefault(), " · Carbohidratos: %.0f g · Grasas: %.0f g", carbs, fats);
+            summary += String.format(Locale.getDefault(), " · Carbohidratos: %.1f g · Grasas: %.1f g", carbs, fats);
         }
         tvSummary.setText(summary);
         if (goal > 0) {
@@ -317,8 +317,7 @@ public class PlanFragment extends Fragment {
                         String.format(Locale.US, "%02d:%02d", hour, minute), done),
                 defaultHour(slot), 0, true);
         picker.setTitle("¿A qué hora? (" + slot + ")");
-        picker.setButton(android.content.DialogInterface.BUTTON_NEUTRAL, "Sin hora",
-                (dlg, w) -> planStore.set(date, slot, recipe.getId(), null, done));
+        // RQNF6.1.1: la hora es obligatoria (ya no hay opción "Sin hora")
         picker.show();
     }
 

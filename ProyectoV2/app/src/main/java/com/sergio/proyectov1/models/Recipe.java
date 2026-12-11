@@ -69,7 +69,8 @@ public class Recipe implements Serializable {
         switch (status) {
             case "pendiente_revision": return "En revisión";
             case "rechazada": return "No publicada";
-            case "borrador": return "Falta imagen";
+            case "borrador":
+            case "pendiente_resubida": return "Sube otra imagen";
             default: return "";
         }
     }

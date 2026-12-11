@@ -2,7 +2,8 @@
 
 /**
  * Funciones compartidas de autenticación.
- * Las contraseñas se guardan con password_hash() (bcrypt), nunca en texto plano.
+ * Las contraseñas se guardan con PBKDF2-SHA256 (RQNF1.4), nunca en texto plano:
+ *   pbkdf2_sha256$<iteraciones>$<sal base64>$<hash base64>
  */
 
 function responderJson(int $codigo, array $datos): void
@@ -15,38 +16,60 @@ function responderJson(int $codigo, array $datos): void
     exit;
 }
 
+const PBKDF2_ITERACIONES = 600000; // recomendación de OWASP para PBKDF2-SHA256
+
+/** Cifra una contraseña con PBKDF2-SHA256 y una sal aleatoria de 16 bytes. */
+function cifrarContrasena(string $contrasena): string
+{
+    $sal = random_bytes(16);
+    $hash = hash_pbkdf2('sha256', $contrasena, $sal, PBKDF2_ITERACIONES, 32, true);
+    return 'pbkdf2_sha256$' . PBKDF2_ITERACIONES . '$' . base64_encode($sal) . '$' . base64_encode($hash);
+}
+
+/** Requisitos de RQNF1.1. Devuelve el mensaje de error o null si es válida. */
+function errorContrasena(string $contrasena): ?string
+{
+    if (mb_strlen($contrasena) < 8
+            || !preg_match('/\p{Lu}/u', $contrasena)
+            || !preg_match('/\d/', $contrasena)
+            || !preg_match('/[^\p{L}\d\s]/u', $contrasena)) {
+        return "La contraseña debe tener al menos 8 caracteres, una mayúscula, un número y un símbolo";
+    }
+    return null;
+}
+
 /**
- * Verifica la contraseña de un usuario.
- * Si la contraseña guardada todavía está en texto plano (cuentas viejas),
- * la acepta una vez y la reemplaza por su versión cifrada.
+ * Verifica la contraseña de un usuario. Las cuentas que aún tienen bcrypt o
+ * texto plano se pasan a PBKDF2 la primera vez que la contraseña es correcta.
  */
 function verificarContrasena(PDO $pdo, array $usuario, string $contrasena): bool
 {
     $guardada = (string)$usuario['contrasena'];
+
+    if (str_starts_with($guardada, 'pbkdf2_sha256$')) {
+        $partes = explode('$', $guardada);
+        if (count($partes) !== 4) return false;
+        [, $iteraciones, $sal, $hash] = $partes;
+        $calculado = hash_pbkdf2('sha256', $contrasena, base64_decode($sal), (int)$iteraciones, 32, true);
+        if (!hash_equals(base64_decode($hash), $calculado)) return false;
+        if ((int)$iteraciones < PBKDF2_ITERACIONES) actualizarHash($pdo, (int)$usuario['id_usuario'], $contrasena);
+        return true;
+    }
+
     $info = password_get_info($guardada);
-
-    if ($info['algo'] !== null && $info['algo'] !== 0) {
-        if (!password_verify($contrasena, $guardada)) {
-            return false;
-        }
-        if (password_needs_rehash($guardada, PASSWORD_DEFAULT)) {
-            actualizarHash($pdo, (int)$usuario['id_usuario'], $contrasena);
-        }
-        return true;
-    }
-
-    // Cuenta antigua con contraseña en texto plano
-    if (hash_equals($guardada, $contrasena)) {
+    $correcta = ($info['algo'] !== null && $info['algo'] !== 0)
+        ? password_verify($contrasena, $guardada)  // bcrypt (versión anterior)
+        : hash_equals($guardada, $contrasena);     // texto plano (cuentas muy viejas)
+    if ($correcta) {
         actualizarHash($pdo, (int)$usuario['id_usuario'], $contrasena);
-        return true;
     }
-    return false;
+    return $correcta;
 }
 
 function actualizarHash(PDO $pdo, int $idUsuario, string $contrasena): void
 {
     $stmt = $pdo->prepare("UPDATE usuario SET contrasena = :hash WHERE id_usuario = :id");
-    $stmt->execute([':hash' => password_hash($contrasena, PASSWORD_DEFAULT), ':id' => $idUsuario]);
+    $stmt->execute([':hash' => cifrarContrasena($contrasena), ':id' => $idUsuario]);
 }
 
 /** Formato de usuario que espera la app (AuthResponse.Usuario). */

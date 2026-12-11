@@ -10,9 +10,21 @@ require_once __DIR__ . '/moderacion_helper.php';
 require_once __DIR__ . '/nutricion_helper.php';
 
 // Reglas de las etiquetas automáticas (valores por UNA porción)
-const SALUDABLE_KCAL_MAX = 500;
+// RQF2.9 "Saludable": máximo 600 kcal y % de las calorías que aporta cada macro
+const SALUDABLE_KCAL_MAX = 600;
+const SALUDABLE_PROTEINA = [10, 35];
+const SALUDABLE_CARBOHIDRATOS = [45, 65];
+const SALUDABLE_GRASAS = [20, 35];
 const ALTA_PROTEINA_G_MIN = 20;
-const RAPIDA_MIN_MAX = 30;
+// RQNF2.15: rápidas < 30 min, medianas 30 a 60, largas > 60
+const RAPIDA_MIN_MENOR_A = 30;
+
+// RQNF2.6.1
+const NOMBRE_MIN = 3, NOMBRE_MAX = 100;
+const PORCIONES_MAX = 20;
+const TIEMPO_MAX = 600;
+const PASO_MAX = 500;
+const DESCRIPCION_MAX = 1000;
 const MAX_ETIQUETAS_USUARIO = 5;
 
 const DIFICULTADES = ['principiante', 'intermedio', 'avanzado'];
@@ -25,14 +37,22 @@ function leerDatosGenerales(array $data): array
     $tiempo = (int)($data['tiempo_estimado'] ?? 0);
     $dificultad = strtolower(trim($data['nivel_dificultad'] ?? 'principiante'));
 
-    if ($nombre === '' || mb_strlen($nombre) > 150) {
-        throw new Exception("El nombre de la receta es obligatorio (máximo 150 caracteres)");
+    if (mb_strlen($nombre) < NOMBRE_MIN || mb_strlen($nombre) > NOMBRE_MAX) {
+        throw new Exception("El nombre debe tener de " . NOMBRE_MIN . " a " . NOMBRE_MAX . " caracteres");
     }
-    if ($porciones <= 0 || $porciones > 100) {
-        throw new Exception("Las porciones deben estar entre 1 y 100");
+    if ($porciones < 1 || $porciones > PORCIONES_MAX) {
+        throw new Exception("Las porciones deben ser un número entero de 1 a " . PORCIONES_MAX);
     }
-    if ($tiempo <= 0 || $tiempo > 1440) {
-        throw new Exception("El tiempo debe estar entre 1 y 1440 minutos");
+    if ($tiempo < 1 || $tiempo > TIEMPO_MAX) {
+        throw new Exception("El tiempo estimado debe ser de 1 a " . TIEMPO_MAX . " minutos");
+    }
+    $descripcion = trim($data['descripcion'] ?? '');
+    if (mb_strlen($descripcion) > DESCRIPCION_MAX) {
+        throw new Exception("La descripción puede tener máximo " . DESCRIPCION_MAX . " caracteres");
+    }
+    $imagen = validarRutaImagen($data['imagen'] ?? null);
+    if ($imagen === null) {
+        throw new Exception("Agrega la imagen principal de la receta");
     }
     if (!in_array($dificultad, DIFICULTADES, true)) {
         throw new Exception("Nivel de dificultad no válido");
@@ -43,8 +63,8 @@ function leerDatosGenerales(array $data): array
         'porciones' => $porciones,
         'tiempo_estimado' => $tiempo,
         'nivel_dificultad' => $dificultad,
-        'descripcion' => trim($data['descripcion'] ?? ''),
-        'imagen' => validarRutaImagen($data['imagen'] ?? null),
+        'descripcion' => $descripcion,
+        'imagen' => $imagen,
         'calorias_porcion' => numeroONull($data['calorias_porcion'] ?? null),
         'proteinas_porcion' => numeroONull($data['proteinas_porcion'] ?? null),
         'carbohidratos_porcion' => numeroONull($data['carbohidratos_porcion'] ?? null),
@@ -93,8 +113,12 @@ function guardarDetalleReceta(PDO $pdo, int $idReceta, array $data, array $gener
     $utensilios = is_array($data['utensilios'] ?? null) ? $data['utensilios'] : [];
     $etiquetas = is_array($data['etiquetas'] ?? null) ? $data['etiquetas'] : [];
 
-    if (empty($ingredientes)) {
-        throw new Exception("Agrega al menos un ingrediente");
+    $hayPrincipal = false;
+    foreach ($ingredientes as $ing) {
+        if (($ing['tipo'] ?? 'principal') !== 'complementario') $hayPrincipal = true;
+    }
+    if (!$hayPrincipal) {
+        throw new Exception("Agrega al menos un ingrediente principal");
     }
 
     // ---------- Ingredientes ----------
@@ -149,6 +173,9 @@ function guardarDetalleReceta(PDO $pdo, int $idReceta, array $data, array $gener
     foreach ($pasos as $paso) {
         $texto = trim(is_string($paso) ? $paso : ($paso['descripcion'] ?? ''));
         if ($texto === '') continue;
+        if (mb_strlen($texto) > PASO_MAX) {
+            throw new Exception("Cada paso puede tener máximo " . PASO_MAX . " caracteres (paso $numero)");
+        }
         $stmt->execute([$idReceta, $numero++, $texto]);
     }
     if ($numero === 1) {
@@ -158,7 +185,7 @@ function guardarDetalleReceta(PDO $pdo, int $idReceta, array $data, array $gener
     // ---------- Utensilios (del catálogo) ----------
     $stmt = $pdo->prepare("
         INSERT IGNORE INTO receta_utensilio (id_receta, id_utensilio)
-        SELECT ?, id_utensilio FROM utensilio WHERE id_utensilio = ?
+        SELECT ?, id_utensilio FROM utensilio WHERE id_utensilio = ? AND activo = 1
     ");
     foreach ($utensilios as $u) {
         $id = (int)(is_array($u) ? ($u['id_utensilio'] ?? 0) : $u);
@@ -170,6 +197,8 @@ function guardarDetalleReceta(PDO $pdo, int $idReceta, array $data, array $gener
     guardarEtiquetas($pdo, $idReceta, $etiquetas, [
         'calorias_porcion' => null,
         'proteinas_porcion' => null,
+        'carbohidratos_porcion' => null,
+        'grasas_porcion' => null,
         'tiempo_estimado' => $generales['tiempo_estimado'],
     ]);
 
@@ -189,19 +218,33 @@ function validarCantidad(float $cantidad, string $unidad): void
     }
 }
 
+/**
+ * RQF2.9: hasta 600 kcal por porción y, del total de calorías, proteína 10–35 %,
+ * carbohidratos 45–65 % y grasas 20–35 % (4 kcal por g de proteína o carbohidrato, 9 por g de grasa).
+ */
+function esSaludable(array $g): bool
+{
+    $kcal = $g['calorias_porcion'] ?? null;
+    if ($kcal === null || $kcal <= 0 || $kcal > SALUDABLE_KCAL_MAX) return false;
+    $pct = static fn($gramos, $kcalPorGramo) => (float)$gramos * $kcalPorGramo * 100 / $kcal;
+    $dentro = static fn($valor, array $rango) => $valor >= $rango[0] && $valor <= $rango[1];
+    return $dentro($pct($g['proteinas_porcion'] ?? 0, 4), SALUDABLE_PROTEINA)
+        && $dentro($pct($g['carbohidratos_porcion'] ?? 0, 4), SALUDABLE_CARBOHIDRATOS)
+        && $dentro($pct($g['grasas_porcion'] ?? 0, 9), SALUDABLE_GRASAS);
+}
+
 /** Etiquetas automáticas (las decide el servidor) + etiquetas que escribió el usuario. */
 function guardarEtiquetas(PDO $pdo, int $idReceta, array $etiquetasUsuario, array $g): void
 {
     $nombres = [];
 
-    if ($g['calorias_porcion'] !== null && $g['calorias_porcion'] > 0
-            && $g['calorias_porcion'] <= SALUDABLE_KCAL_MAX) {
+    if (esSaludable($g)) {
         $nombres[] = 'Saludable';
     }
     if ($g['proteinas_porcion'] !== null && $g['proteinas_porcion'] >= ALTA_PROTEINA_G_MIN) {
         $nombres[] = 'Alta en proteína';
     }
-    if ($g['tiempo_estimado'] <= RAPIDA_MIN_MAX) {
+    if ($g['tiempo_estimado'] < RAPIDA_MIN_MENOR_A) {
         $nombres[] = 'Rápida';
     }
 

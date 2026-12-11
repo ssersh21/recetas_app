@@ -19,8 +19,8 @@ public final class NutritionCalculator {
     public static final int GOAL_HEALTHY = 2;
     public static final int GOAL_EXPLORER = 3;
 
-    // RQNF3.9: déficit de 300 a 500 kcal; el superávit queda por definir en los requerimientos
-    public static final double DEFICIT_KCAL = 500;
+    // RQNF3.10: Bajar de peso = TDEE - 400 kcal; Ganar músculo = TDEE + 300 kcal
+    public static final double DEFICIT_KCAL = 400;
     public static final double SURPLUS_KCAL = 300;
 
     // Piso de seguridad para no recomendar planes de pérdida de peso demasiado bajos
