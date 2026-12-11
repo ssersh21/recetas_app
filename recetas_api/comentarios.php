@@ -71,10 +71,15 @@ try {
         if (mb_strlen($texto) > MAX_COMENTARIO) {
             responderJson(400, ["success" => false, "message" => "El comentario puede tener máximo " . MAX_COMENTARIO . " caracteres"]);
         }
-        $stmt = $pdo->prepare("SELECT 1 FROM receta WHERE id_receta = ?");
+        $stmt = $pdo->prepare("SELECT id_usuario FROM receta WHERE id_receta = ?");
         $stmt->execute([$idReceta]);
-        if (!$stmt->fetchColumn()) {
+        $idAutor = $stmt->fetchColumn();
+        if ($idAutor === false) {
             responderJson(404, ["success" => false, "message" => "La receta no existe"]);
+        }
+        // El autor no comenta su propia receta
+        if ((int)$idAutor === $idUsuario) {
+            responderJson(403, ["success" => false, "message" => "No puedes comentar tu propia receta"]);
         }
 
         $stmt = $pdo->prepare("INSERT INTO comentario (id_usuario, id_receta, comentario) VALUES (?, ?, ?)");

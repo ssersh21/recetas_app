@@ -162,7 +162,17 @@ DROP TABLE IF EXISTS `etiqueta`;
 CREATE TABLE `etiqueta` (
   `id_etiqueta` int(11) NOT NULL AUTO_INCREMENT,
   `nombre` varchar(80) NOT NULL,
-  `automatica` tinyint(1) NOT NULL DEFAULT 0,
+  `descripcion` varchar(255) DEFAULT NULL,
+  `nivel_dificultad` enum('principiante','intermedio','avanzado') DEFAULT NULL COMMENT 'Se asigna a las recetas de este nivel',
+  `kcal_min` decimal(8,2) DEFAULT NULL COMMENT 'Calorías por porción',
+  `kcal_max` decimal(8,2) DEFAULT NULL,
+  `proteinas_g_min` decimal(8,2) DEFAULT NULL COMMENT 'Gramos de proteína por porción',
+  `proteinas_pct_min` decimal(5,2) DEFAULT NULL COMMENT '% de las calorías que vienen de la proteína',
+  `proteinas_pct_max` decimal(5,2) DEFAULT NULL,
+  `carbohidratos_pct_min` decimal(5,2) DEFAULT NULL,
+  `carbohidratos_pct_max` decimal(5,2) DEFAULT NULL,
+  `grasas_pct_min` decimal(5,2) DEFAULT NULL,
+  `grasas_pct_max` decimal(5,2) DEFAULT NULL,
   PRIMARY KEY (`id_etiqueta`),
   UNIQUE KEY `nombre` (`nombre`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
@@ -475,7 +485,7 @@ DROP TABLE IF EXISTS `receta_guardada`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!40101 SET character_set_client = utf8 */;
 CREATE TABLE `receta_guardada` (
-  `id_guardado` int(11) NOT NULL,
+  `id_guardado` int(11) NOT NULL AUTO_INCREMENT,
   `id_usuario` int(11) NOT NULL,
   `id_receta` int(11) NOT NULL,
   `fecha_guardado` datetime NOT NULL DEFAULT current_timestamp(),
@@ -698,6 +708,46 @@ BEGIN
        AND ((p_contexto = 'alacena' AND defecto_alacena = 1)
          OR (p_contexto = 'receta'  AND defecto_receta = 1));
     RETURN coincide > 0;
+END ;;
+DELIMITER ;
+/*!50003 SET sql_mode              = @saved_sql_mode */ ;
+/*!50003 SET character_set_client  = @saved_cs_client */ ;
+/*!50003 SET character_set_results = @saved_cs_results */ ;
+/*!50003 SET collation_connection  = @saved_col_connection */ ;
+/*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
+/*!50003 SET sql_mode              = 'NO_ZERO_IN_DATE,NO_ZERO_DATE,NO_ENGINE_SUBSTITUTION' */ ;
+/*!50003 DROP PROCEDURE IF EXISTS `asignar_etiquetas` */;
+/*!50003 SET @saved_cs_client      = @@character_set_client */ ;
+/*!50003 SET @saved_cs_results     = @@character_set_results */ ;
+/*!50003 SET @saved_col_connection = @@collation_connection */ ;
+/*!50003 SET character_set_client  = utf8mb4 */ ;
+/*!50003 SET character_set_results = utf8mb4 */ ;
+/*!50003 SET collation_connection  = utf8mb4_general_ci */ ;
+DELIMITER ;;
+CREATE DEFINER=`root`@`localhost` PROCEDURE `asignar_etiquetas`(IN p_id_receta INT)
+BEGIN
+    DELETE FROM receta_etiqueta WHERE id_receta = p_id_receta;
+
+    INSERT INTO receta_etiqueta (id_receta, id_etiqueta)
+    SELECT r.id_receta, e.id_etiqueta
+    FROM receta r
+    CROSS JOIN etiqueta e
+    WHERE r.id_receta = p_id_receta
+      AND (e.nivel_dificultad IS NULL OR e.nivel_dificultad = r.nivel_dificultad)
+      AND (
+          COALESCE(e.kcal_min, e.kcal_max, e.proteinas_g_min, e.proteinas_pct_min, e.proteinas_pct_max,
+                   e.carbohidratos_pct_min, e.carbohidratos_pct_max, e.grasas_pct_min, e.grasas_pct_max) IS NULL
+          OR (r.calorias_porcion > 0
+              AND (e.kcal_min IS NULL OR r.calorias_porcion >= e.kcal_min)
+              AND (e.kcal_max IS NULL OR r.calorias_porcion <= e.kcal_max)
+              AND (e.proteinas_g_min IS NULL OR COALESCE(r.proteinas_porcion, 0) >= e.proteinas_g_min)
+              AND (e.proteinas_pct_min IS NULL OR COALESCE(r.proteinas_porcion, 0) * 4 * 100 / r.calorias_porcion >= e.proteinas_pct_min)
+              AND (e.proteinas_pct_max IS NULL OR COALESCE(r.proteinas_porcion, 0) * 4 * 100 / r.calorias_porcion <= e.proteinas_pct_max)
+              AND (e.carbohidratos_pct_min IS NULL OR COALESCE(r.carbohidratos_porcion, 0) * 4 * 100 / r.calorias_porcion >= e.carbohidratos_pct_min)
+              AND (e.carbohidratos_pct_max IS NULL OR COALESCE(r.carbohidratos_porcion, 0) * 4 * 100 / r.calorias_porcion <= e.carbohidratos_pct_max)
+              AND (e.grasas_pct_min IS NULL OR COALESCE(r.grasas_porcion, 0) * 9 * 100 / r.calorias_porcion >= e.grasas_pct_min)
+              AND (e.grasas_pct_max IS NULL OR COALESCE(r.grasas_porcion, 0) * 9 * 100 / r.calorias_porcion <= e.grasas_pct_max))
+      );
 END ;;
 DELIMITER ;
 /*!50003 SET sql_mode              = @saved_sql_mode */ ;

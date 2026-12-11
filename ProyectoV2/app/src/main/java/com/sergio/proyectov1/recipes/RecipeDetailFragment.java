@@ -283,6 +283,12 @@ public class RecipeDetailFragment extends Fragment {
     private LinearLayout commentsContainer;
     private TextView tvCommentsEmpty;
 
+    /** La receta es del usuario con sesión iniciada. */
+    private boolean isOwnRecipe() {
+        int me = ApiHelper.userId(requireContext());
+        return me > 0 && recipe.getOwnerId() == me;
+    }
+
     private void setupComments(View view) {
         commentsContainer = view.findViewById(R.id.container_comments);
         tvCommentsEmpty = view.findViewById(R.id.tv_detail_comments_empty);
@@ -295,6 +301,11 @@ public class RecipeDetailFragment extends Fragment {
             btnSend.setEnabled(false);
             tvCommentsEmpty.setText("Esta receta todavía no está publicada");
             return;
+        }
+        // El autor lee los comentarios de su receta, pero no comenta en ella
+        if (isOwnRecipe()) {
+            til.setVisibility(View.GONE);
+            btnSend.setVisibility(View.GONE);
         }
 
         btnSend.setOnClickListener(v -> {
@@ -412,12 +423,12 @@ public class RecipeDetailFragment extends Fragment {
 
         feedbackStore = new RecipeFeedbackStore(requireContext());
 
-        // RQNF8.1.2: el autor no califica su propia receta (solo ve el promedio)
-        boolean own = recipe.getOwnerId() > 0
-                && recipe.getOwnerId() == com.sergio.proyectov1.api.ApiHelper.userId(requireContext());
-        if (own) {
+        // RQNF8.1.2: el autor no califica ni reporta su propia receta (solo ve el promedio)
+        if (isOwnRecipe()) {
             rbRating.setIsIndicator(true);
-            rbRating.setRating((float) recipe.getRatingAverage());
+            btnReport.setVisibility(View.GONE);
+            showAverage(recipe.getRatingAverage(), recipe.getRatingCount());
+            return;
         }
 
         if (recipe.getId() <= 0) {

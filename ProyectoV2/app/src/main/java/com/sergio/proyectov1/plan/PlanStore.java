@@ -93,11 +93,19 @@ public class PlanStore {
      * Generador de dietas (generar_plan.php): arma el día completo, o solo un tiempo de
      * comida si slot != null, según la meta de calorías, alergias, gustos, nivel y alacena.
      */
+    /** Un tiempo de comida o el día completo de "date". */
     public void generate(String date, @Nullable String slot, com.sergio.proyectov1.models.UserProfile profile,
                          @NonNull ResultCallback callback) {
+        generate(date, 1, slot, profile, callback);
+    }
+
+    /** @param days 1 a 7 días a partir de "date" (plan semanal = 7). */
+    public void generate(String date, int days, @Nullable String slot,
+                         com.sergio.proyectov1.models.UserProfile profile, @NonNull ResultCallback callback) {
         Map<String, String> p = new HashMap<>();
         p.put("id_usuario", String.valueOf(userId()));
         p.put("fecha", date);
+        p.put("dias", String.valueOf(days));
         if (slot != null) p.put("tiempo", slot);
         p.put("calorias", String.valueOf(Math.round(profile.getDailyCalorieTarget())));
         p.put("tiempos", String.valueOf(profile.getMealTimes()));

@@ -211,17 +211,16 @@ try {
     // Etiquetas
     $etiquetas = [];
     $stmt = $pdo->prepare("
-        SELECT re.id_receta, e.nombre, e.automatica
+        SELECT re.id_receta, e.nombre
         FROM receta_etiqueta re
         JOIN etiqueta e ON e.id_etiqueta = re.id_etiqueta
         WHERE re.id_receta IN ($marcas)
-        ORDER BY e.automatica DESC, e.nombre
+        ORDER BY e.id_etiqueta
     ");
     $stmt->execute($ids);
     foreach ($stmt->fetchAll() as $f) {
         $etiquetas[(int)$f['id_receta']][] = [
-            "nombre" => $f['nombre'],
-            "automatica" => (bool)$f['automatica']
+            "nombre" => $f['nombre']
         ];
     }
 

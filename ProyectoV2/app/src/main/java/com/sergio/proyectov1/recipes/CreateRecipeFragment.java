@@ -87,7 +87,6 @@ public class CreateRecipeFragment extends Fragment {
     // Utensilios elegidos del catálogo (id -> nombre)
     private final java.util.LinkedHashMap<Integer, String> selectedUtensils = new java.util.LinkedHashMap<>();
 
-    private EditText etTags;
     private boolean saving = false;
     /** Datos listos para enviar mientras se calcula la nutrición. */
     @Nullable
@@ -183,7 +182,6 @@ public class CreateRecipeFragment extends Fragment {
 
         btnSave.setOnClickListener(v -> saveRecipe());
 
-        etTags = view.findViewById(R.id.et_tags);
         etDescription = view.findViewById(R.id.et_description);
         etUtensils.setOnClickListener(v -> showUtensilSelector());
 
@@ -264,16 +262,6 @@ public class CreateRecipeFragment extends Fragment {
         }
         showSelectedUtensils();
 
-        // Solo las etiquetas que puso el usuario; las automáticas las vuelve a calcular el servidor
-        StringBuilder tags = new StringBuilder();
-        if (r.etiquetas != null) {
-            for (RecipeDto.Etiqueta e : r.etiquetas) {
-                if (e.automatica) continue;
-                if (tags.length() > 0) tags.append(", ");
-                tags.append(e.nombre);
-            }
-        }
-        etTags.setText(tags);
     }
 
     /** Consulta en la BD las medidas del alimento y las pone en el spinner de la fila. */
@@ -1083,12 +1071,6 @@ public class CreateRecipeFragment extends Fragment {
             for (Integer id : selectedUtensils.keySet()) jsonUtensilios.put(id);
             requestJson.put("utensilios", jsonUtensilios);
 
-            // Etiquetas escritas por el usuario (el servidor agrega las automáticas)
-            JSONArray jsonEtiquetas = new JSONArray();
-            for (String tag : etTags.getText().toString().split(",")) {
-                if (!tag.trim().isEmpty()) jsonEtiquetas.put(tag.trim());
-            }
-            requestJson.put("etiquetas", jsonEtiquetas);
 
             Log.d("RECETA", "Dificultad: " + difficulty + " | ingredientes:\n" + ingredientsStr);
 
@@ -1212,7 +1194,6 @@ public class CreateRecipeFragment extends Fragment {
         etName.setText("");
         etPortions.setText("");
         etTime.setText("");
-        etTags.setText("");
         etDescription.setText("");
         selectedUtensils.clear();
         showSelectedUtensils();

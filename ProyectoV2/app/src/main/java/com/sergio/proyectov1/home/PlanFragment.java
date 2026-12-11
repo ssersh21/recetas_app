@@ -90,18 +90,27 @@ public class PlanFragment extends Fragment {
             if (getActivity() instanceof MainActivity) ((MainActivity) getActivity()).goToProfile();
         });
 
-        // Generador de dietas: arma el día completo (si ya había recetas, pregunta antes)
+        // Generador de dietas: plan semanal (7 días desde el día elegido). Después el usuario
+        // decide si cambia algunas comidas (cada tiempo) o todas (el día o la semana otra vez).
         btnGenerate = view.findViewById(R.id.btn_generate_plan);
-        btnGenerate.setOnClickListener(v -> {
+        btnGenerate.setOnClickListener(v -> new MaterialAlertDialogBuilder(requireContext())
+                .setTitle("¿Generar el plan semanal?")
+                .setMessage("Se armarán 7 días a partir del " + prettyDate(selectedDate)
+                        + ". Si ya tenías recetas en esos días, se reemplazarán.")
+                .setNegativeButton("Cancelar", null)
+                .setPositiveButton("Generar", (d, w) -> generate(null, 7))
+                .show());
+        btnGenerateDay = view.findViewById(R.id.btn_generate_day);
+        btnGenerateDay.setOnClickListener(v -> {
             if (lastDay != null && !lastDay.isEmpty()) {
                 new MaterialAlertDialogBuilder(requireContext())
-                        .setTitle("¿Generar un plan nuevo?")
-                        .setMessage("Se reemplazarán las recetas que ya tienes en este día.")
+                        .setTitle("¿Rehacer este día?")
+                        .setMessage("Se reemplazarán todas las comidas del " + prettyDate(selectedDate) + ".")
                         .setNegativeButton("Cancelar", null)
-                        .setPositiveButton("Generar", (d, w) -> generate(null))
+                        .setPositiveButton("Rehacer", (d, w) -> generate(null, 1))
                         .show();
             } else {
-                generate(null);
+                generate(null, 1);
             }
         });
 
@@ -162,24 +171,31 @@ public class PlanFragment extends Fragment {
 
     // ------------------------------------------------------------------ Generador de dietas
 
-    private MaterialButton btnGenerate;
+    private MaterialButton btnGenerate, btnGenerateDay;
     @Nullable
     private Map<String, PlannedMeal> lastDay;
 
-    /** @param slot null = todo el día; un tiempo = solo esa comida (las demás no cambian). */
+    /** Cambia solo esa comida (las demás no cambian). */
     private void generate(@Nullable String slot) {
+        generate(slot, 1);
+    }
+
+    /** @param slot null = días completos; un tiempo = solo esa comida. @param days 1 o 7. */
+    private void generate(@Nullable String slot, int days) {
         if (profile == null || profile.getDailyCalorieTarget() <= 0) {
             Toast.makeText(requireContext(), "Completa tu perfil para calcular tu meta de calorías",
                     Toast.LENGTH_LONG).show();
             return;
         }
         btnGenerate.setEnabled(false);
-        btnGenerate.setText(slot == null ? "Generando..." : "Buscando otra receta...");
+        btnGenerateDay.setEnabled(false);
+        btnGenerate.setText(slot != null ? "Buscando otra receta..." : days > 1 ? "Generando la semana..." : "Generando...");
         String date = selectedDate;
-        planStore.generate(date, slot, profile, (ok, message) -> {
+        planStore.generate(date, days, slot, profile, (ok, message) -> {
             if (!isAdded()) return;
             btnGenerate.setEnabled(true);
-            btnGenerate.setText("Generar plan del día");
+            btnGenerateDay.setEnabled(true);
+            btnGenerate.setText("Generar plan semanal");
             Toast.makeText(requireContext(), message, Toast.LENGTH_LONG).show();
             if (date.equals(selectedDate)) renderDay();
         });

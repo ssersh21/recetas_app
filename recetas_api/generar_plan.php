@@ -1,10 +1,11 @@
 <?php
 /**
- * Generador de dietas personalizadas (plan del día).
+ * Generador de dietas personalizadas: plan semanal (o de un día).
  *
  * POST id_usuario, fecha (YYYY-MM-DD), calorias (meta diaria), tiempos (3|5),
  *      peso (kg), objetivo, nivel_cocina, alergias (JSON ["Cacahuate",...]),
- *      aversiones (JSON), tiempo (opcional: regenera SOLO ese tiempo de comida)
+ *      aversiones (JSON), dias (1-7, por omisión 1: desde "fecha" se arman esos días),
+ *      tiempo (opcional: regenera SOLO ese tiempo de comida de "fecha")
  *
  * Reglas (propuesta del proyecto):
  *  - Distribución: 5 tiempos 25/10/30/10/25 %, 3 tiempos 30/40/30 %.
@@ -12,7 +13,7 @@
  *  - Se excluyen recetas con ingredientes a los que es alérgico o que le disgustan.
  *  - Se priorizan recetas cuyos ingredientes están en su alacena y de su nivel de cocina.
  *  - Siempre 1 porción, dentro de ±10 % de la meta del tiempo (si ninguna cumple, la más cercana).
- *  - No repite receta en el mismo día.
+ *  - No repite receta en el mismo día y, en la semana, reparte las recetas para variar.
  *
  * Respuesta: {"success":true,"message":"...","resumen":{...}}  (el plan se lee con plan.php)
  */
@@ -46,6 +47,8 @@ $peso = (float)($_POST['peso'] ?? 0);
 $objetivo = mb_strtolower(trim($_POST['objetivo'] ?? ''));
 $nivelCocina = mb_strtolower(trim($_POST['nivel_cocina'] ?? ''));
 $soloTiempo = trim($_POST['tiempo'] ?? '');
+$dias = max(1, min(7, (int)($_POST['dias'] ?? 1)));
+if ($soloTiempo !== '') $dias = 1;
 $evitar = array_merge(listaJson($_POST['alergias'] ?? '[]'), listaJson($_POST['aversiones'] ?? '[]'));
 
 function listaJson($valor): array
@@ -127,55 +130,61 @@ try {
             "No hay recetas que cumplan tus restricciones (alergias, alimentos que no te gustan o nivel de cocina)"]);
     }
 
-    // Recetas ya planeadas ese día (para no repetir al regenerar un solo tiempo)
-    $stmt = $pdo->prepare("SELECT tiempo, id_receta FROM plan_comida WHERE id_usuario = ? AND fecha = ?");
-    $stmt->execute([$idUsuario, $fecha]);
-    $yaEnElDia = [];
-    $actual = null; // RQNF9.8: la receta regenerada debe ser distinta de la actual
-    foreach ($stmt->fetchAll(PDO::FETCH_ASSOC) as $f) {
-        if ($f['tiempo'] !== $soloTiempo) $yaEnElDia[(int)$f['id_receta']] = true;
-        else $actual = (int)$f['id_receta'];
-    }
-
     // ---------------------------------------------------------------- Elección
-    $usadas = $soloTiempo !== '' ? $yaEnElDia : [];
     $guardar = $pdo->prepare("
         INSERT INTO plan_comida (id_usuario, fecha, tiempo, hora, id_receta, porciones, cocinada)
         VALUES (?, ?, ?, ?, ?, ?, 0)
         ON DUPLICATE KEY UPDATE id_receta = VALUES(id_receta), porciones = VALUES(porciones), cocinada = 0,
             hora = COALESCE(hora, VALUES(hora))
     ");
+    $delDia = $pdo->prepare("SELECT tiempo, id_receta FROM plan_comida WHERE id_usuario = ? AND fecha = ?");
 
+    $usoSemana = []; // cuántas veces sale cada receta en los días generados (para variar)
     $pdo->beginTransaction();
-    foreach ($slots as $tiempo => $porcentaje) {
-        if ($soloTiempo !== '' && $tiempo !== $soloTiempo) continue;
-        $meta = $calorias * $porcentaje;
+    for ($i = 0; $i < $dias; $i++) {
+        $dia = (clone $d)->modify("+$i day")->format('Y-m-d');
 
-        // Sin repetir recetas en el día (si ya no quedan, se permite repetir) y,
-        // al regenerar, nunca la misma que ya tenía ese tiempo
-        $disponibles = array_filter($candidatas, static fn($r) =>
-            (int)$r['id_receta'] !== $actual && !isset($usadas[(int)$r['id_receta']]), ARRAY_FILTER_USE_BOTH);
-        if (!$disponibles) {
-            $disponibles = array_filter($candidatas, static fn($r) => (int)$r['id_receta'] !== $actual);
+        // Recetas ya planeadas ese día (para no repetir al regenerar un solo tiempo)
+        $delDia->execute([$idUsuario, $dia]);
+        $yaEnElDia = [];
+        $actual = null; // RQNF9.8: la receta regenerada debe ser distinta de la actual
+        foreach ($delDia->fetchAll(PDO::FETCH_ASSOC) as $f) {
+            if ($f['tiempo'] !== $soloTiempo) $yaEnElDia[(int)$f['id_receta']] = true;
+            else $actual = (int)$f['id_receta'];
         }
-        if (!$disponibles) continue;
+        $usadas = $soloTiempo !== '' ? $yaEnElDia : [];
 
-        // RQNF9.3: siempre 1 porción; dentro de ±10 % de la meta del tiempo.
-        // RQNF9.5: entre las que cumplen, la de mayor % de ingredientes en la alacena.
-        // Si ninguna cumple, la de menor diferencia.
-        $mejor = null;
-        $mejorClave = null;
-        foreach ($disponibles as $id => $r) {
-            $diferencia = abs((float)$r['calorias_porcion'] - $meta) / $meta;
-            $cumple = $diferencia <= 0.10;
-            $clave = [$cumple ? 0 : 1, $cumple ? -$r['alacena'] : 0, $diferencia, mt_rand()];
-            if ($mejorClave === null || $clave < $mejorClave) {
-                $mejorClave = $clave;
-                $mejor = $id;
+        foreach ($slots as $tiempo => $porcentaje) {
+            if ($soloTiempo !== '' && $tiempo !== $soloTiempo) continue;
+            $meta = $calorias * $porcentaje;
+
+            // Sin repetir recetas en el día (si ya no quedan, se permite repetir) y,
+            // al regenerar, nunca la misma que ya tenía ese tiempo
+            $disponibles = array_filter($candidatas, static fn($r) =>
+                (int)$r['id_receta'] !== $actual && !isset($usadas[(int)$r['id_receta']]));
+            if (!$disponibles) {
+                $disponibles = array_filter($candidatas, static fn($r) => (int)$r['id_receta'] !== $actual);
             }
+            if (!$disponibles) continue;
+
+            // RQNF9.3: siempre 1 porción; dentro de ±10 % de la meta del tiempo.
+            // RQNF9.5: entre las que cumplen, la de mayor % de ingredientes en la alacena;
+            // después, la que menos se ha repetido en la semana. Si ninguna cumple, la más cercana.
+            $mejor = null;
+            $mejorClave = null;
+            foreach ($disponibles as $id => $r) {
+                $diferencia = abs((float)$r['calorias_porcion'] - $meta) / $meta;
+                $cumple = $diferencia <= 0.10;
+                $clave = [$cumple ? 0 : 1, $cumple ? -$r['alacena'] : 0, $usoSemana[$id] ?? 0, $diferencia, mt_rand()];
+                if ($mejorClave === null || $clave < $mejorClave) {
+                    $mejorClave = $clave;
+                    $mejor = $id;
+                }
+            }
+            $usadas[$mejor] = true;
+            $usoSemana[$mejor] = ($usoSemana[$mejor] ?? 0) + 1;
+            $guardar->execute([$idUsuario, $dia, $tiempo, HORA_POR_TIEMPO[$tiempo], $mejor, 1]);
         }
-        $usadas[$mejor] = true;
-        $guardar->execute([$idUsuario, $fecha, $tiempo, HORA_POR_TIEMPO[$tiempo], $mejor, 1]);
     }
     $pdo->commit();
 
@@ -193,7 +202,8 @@ try {
     $factorProteina = str_contains($objetivo, 'scul') ? 1.6 : 0.8;
     $proteinaMinima = $peso > 0 ? round($peso * $factorProteina, 1) : null;
 
-    $mensaje = $soloTiempo !== '' ? "Se cambió la receta de $soloTiempo" : "Plan del día generado";
+    $mensaje = $soloTiempo !== '' ? "Se cambió la receta de $soloTiempo"
+        : ($dias > 1 ? "Plan de $dias días generado" : "Plan del día generado");
     if ($proteinaMinima !== null && $total['proteina'] < $proteinaMinima) {
         $mensaje .= ". Ojo: la proteína queda por debajo de tu mínimo diario";
     }

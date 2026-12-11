@@ -70,15 +70,23 @@
                 app:trackColor="@color/green_light_2"
                 app:trackCornerRadius="4dp" />
 
-            <!-- Generador de dietas: arma el día completo según tu meta, alergias y alacena -->
+            <!-- Generador de dietas: arma 7 días desde el día elegido según tu meta, alergias y alacena -->
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btn_generate_plan"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginBottom="12dp"
                 android:backgroundTint="@color/green_normal"
-                android:text="Generar plan del día"
+                android:text="Generar plan semanal"
                 app:icon="@drawable/ic_calendar" />
+
+            <!-- Rehace solo el día elegido (cada comida también se puede cambiar por separado) -->
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btn_generate_day"
+                style="@style/Widget.Material3.Button.TextButton"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="8dp"
+                android:text="Rehacer solo este día" />
 
             <LinearLayout
                 android:id="@+id/container_slots"

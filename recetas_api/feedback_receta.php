@@ -63,9 +63,10 @@ function estadoFeedback(PDO $pdo, int $idUsuario, int $idReceta): array
 try {
     $pdo = obtenerConexion();
 
-    $stmt = $pdo->prepare("SELECT 1 FROM receta WHERE id_receta = ?");
+    $stmt = $pdo->prepare("SELECT id_usuario FROM receta WHERE id_receta = ?");
     $stmt->execute([$idReceta]);
-    if (!$stmt->fetchColumn()) {
+    $idAutor = $stmt->fetchColumn();
+    if ($idAutor === false) {
         responderJson(404, ["success" => false, "message" => "La receta no existe"]);
     }
     $stmt = $pdo->prepare("SELECT 1 FROM usuario WHERE id_usuario = ?");
@@ -80,13 +81,12 @@ try {
 
     $accion = $_POST["accion"] ?? "";
 
+    // RQNF8.1.2: el autor no califica, no guarda en favoritos ni reporta su propia receta
+    if ((int)$idAutor === $idUsuario) {
+        responderJson(403, ["success" => false, "message" => "No puedes interactuar con tu propia receta"]);
+    }
+
     if ($accion === "calificar") {
-        // RQNF8.1.2: el autor no puede calificar su propia receta
-        $stmt = $pdo->prepare("SELECT id_usuario FROM receta WHERE id_receta = ?");
-        $stmt->execute([$idReceta]);
-        if ((int)$stmt->fetchColumn() === $idUsuario) {
-            responderJson(403, ["success" => false, "message" => "No puedes calificar tu propia receta"]);
-        }
         $valor = (int)($_POST["calificacion"] ?? 0);
         if ($valor < 1 || $valor > 5) {
             responderJson(400, ["success" => false, "message" => "La calificación debe ser de 1 a 5"]);

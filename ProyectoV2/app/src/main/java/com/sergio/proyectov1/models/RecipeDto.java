@@ -58,6 +58,5 @@ public class RecipeDto implements Serializable {
 
     public static class Etiqueta implements Serializable {
         public String nombre;
-        public boolean automatica;
     }
 }

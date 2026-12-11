@@ -182,7 +182,7 @@ public class HomeFragment extends Fragment implements RecipeAdapter.OnRecipeClic
                 boolean match = (quick && min < 30) || (medium && min >= 30 && min <= 60) || (longer && min > 60);
                 if (!match) continue;
             }
-            // "Saludable" la pone el servidor según las calorías por porción
+            // "Saludable" la asigna la base de datos (reglas de la tabla etiqueta, RQF2.9)
             if (healthy && !r.hasTag("Saludable")) continue;
             if (anyLevel) {
                 String d = r.getDifficulty();

@@ -11,8 +11,7 @@
  *   "ingredientes": [{"id_ingrediente": 1, "cantidad": 2, "unidad": "Piezas", "tipo": "principal"}],
  *   "condimentos":  [{"id_especia": 3, "cantidad": 1, "unidad": "Cucharaditas"}],
  *   "pasos": ["Picar...", "Freír..."],
- *   "utensilios": [5, 12],
- *   "etiquetas": ["Mexicana", "Vegetariana"]
+ *   "utensilios": [5, 12]          (las etiquetas las asigna el servidor con la nutrición)
  * }
  * Respuesta: {"success": true, "mensaje": "...", "id_receta": 18}
  */

@@ -217,8 +217,7 @@ function calcularNutricionReceta(PDO $pdo, int $idReceta): ?array
 }
 
 /**
- * Calcula la nutrición, la guarda en la receta y vuelve a poner las etiquetas automáticas.
- * Las etiquetas que escribió el usuario no se tocan.
+ * Calcula la nutrición, la guarda en la receta y vuelve a asignar sus etiquetas.
  */
 function actualizarNutricionYEtiquetas(PDO $pdo, int $idReceta): ?array
 {
@@ -232,23 +231,8 @@ function actualizarNutricionYEtiquetas(PDO $pdo, int $idReceta): ?array
         $n['carbohidratos_porcion'] ?? null, $n['grasas_porcion'] ?? null, $idReceta
     ]);
 
-    $stmt = $pdo->prepare("SELECT tiempo_estimado FROM receta WHERE id_receta = ?");
-    $stmt->execute([$idReceta]);
-    $tiempo = (int)$stmt->fetchColumn();
-
-    // Quitar las automáticas anteriores y volver a calcularlas
-    $pdo->prepare("
-        DELETE re FROM receta_etiqueta re JOIN etiqueta e ON e.id_etiqueta = re.id_etiqueta
-        WHERE re.id_receta = ? AND e.automatica = 1
-    ")->execute([$idReceta]);
-
-    guardarEtiquetas($pdo, $idReceta, [], [
-        'calorias_porcion' => $n['calorias_porcion'] ?? null,
-        'proteinas_porcion' => $n['proteinas_porcion'] ?? null,
-        'carbohidratos_porcion' => $n['carbohidratos_porcion'] ?? null,
-        'grasas_porcion' => $n['grasas_porcion'] ?? null,
-        'tiempo_estimado' => $tiempo,
-    ]);
+    // RQNF2.13: con la nutrición nueva se vuelven a evaluar las reglas de la tabla etiqueta
+    guardarEtiquetas($pdo, $idReceta);
 
     return $n;
 }
