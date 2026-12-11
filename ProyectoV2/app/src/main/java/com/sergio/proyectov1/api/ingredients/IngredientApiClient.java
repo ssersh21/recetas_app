@@ -3,10 +3,6 @@ package com.sergio.proyectov1.api.ingredients;
 import retrofit2.Retrofit;
 import retrofit2.converter.gson.GsonConverterFactory;
 
-/**
- * Cliente Retrofit compartido por todas las llamadas a recetas_api.
- * Cambia BASE_URL por la IP de tu computadora (o 10.0.2.2 en el emulador).
- */
 public class IngredientApiClient {
 
     // Ver ServerConfig
