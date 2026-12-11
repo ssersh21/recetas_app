@@ -11,9 +11,9 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Lista guardada en el teléfono, una por usuario y por nombre ("pantry" o "shopping").
- * Cuando el servidor tenga los endpoints de alacena y lista de compras, solo hay que
- * cambiar esta clase.
+ * Nombres de las dos pantallas de StockListFragment ("pantry" = alacena, "shopping" = lista de
+ * compras). La lista de compras ahora la calcula el servidor; el almacenamiento local solo se usa
+ * para borrar la lista vieja que guardaba los artículos agregados a mano.
  */
 public class ListStore {
 

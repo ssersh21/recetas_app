@@ -33,7 +33,7 @@ Revisión del 10/12/2026 contra `PropuestaAppRecetas.docx` y `Requerimientos.doc
 ### Módulo 6: Planificación y calendario
 - ✅ Programar recetas con fecha y hora, plan semanal, lista de compras con faltantes (rama `lista-compras`, sin commit todavía).
 - ❌ **RQNF6.1.2** Copia local del calendario para consultarlo sin conexión.
-- 🟡 **RQF6.3** La lista se puede editar y marcar como comprado, pero solo lo agregado a mano. Lo que falta para recetas programadas lo calcula el servidor: no se edita, y al marcarlo pasa a la alacena.
+- ✅ La lista de compras la llena solo el sistema con lo que falta para las recetas programadas; el usuario solo marca lo comprado (pasa a la alacena). ⚠️ **RQF6.3** del documento dice que el usuario agrega, edita y elimina artículos: hay que corregirlo para que diga esto.
 - ❌ **RQNF6.4.1** Al marcar una receta como cocinada, restar de la alacena lo que se usó (sin dejar negativos).
 - ❌ **RQF6.5 / RQNF6.5** Pantalla de historial de recetas preparadas, agrupada por día (de la más reciente a la más antigua).
 

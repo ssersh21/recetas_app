@@ -55,7 +55,7 @@ public class StockListFragment extends Fragment implements StockAdapter.Listener
     }
 
     private boolean shopping;
-    private ListStore shoppingStore;      // solo lista de compras (teléfono)
+    private ListStore shoppingStore;      // solo para borrar la lista vieja guardada en el teléfono
     private PantryRepository pantryRepo;  // alacena (servidor)
     private List<StockItem> items = new ArrayList<>();
     private RecyclerView rv;
@@ -105,8 +105,8 @@ public class StockListFragment extends Fragment implements StockAdapter.Listener
         }
 
         ((android.widget.TextView) view.findViewById(R.id.tv_stock_hint)).setText(shopping
-                ? "Lo que te falta para las recetas que tienes programadas (próximos 7 días) y lo que agregues. "
-                  + "Márcalo al comprarlo y pasará a tu alacena."
+                ? "El sistema agrega lo que te falta en la alacena para las recetas que tienes programadas "
+                  + "(próximos 7 días). Márcalo al comprarlo y pasará a tu alacena."
                 : "Registra lo que tienes en casa para recibir recetas que puedas preparar.");
 
         rv = view.findViewById(R.id.rv_stock);
@@ -114,7 +114,13 @@ public class StockListFragment extends Fragment implements StockAdapter.Listener
         empty = view.findViewById(R.id.tv_stock_empty);
 
         ExtendedFloatingActionButton fab = view.findViewById(R.id.fab_add_stock);
-        fab.setOnClickListener(v -> showDialog(null));
+        if (shopping) {
+            // La lista de compras la llena el sistema: el usuario no agrega artículos
+            fab.setVisibility(View.GONE);
+            shoppingStore.save(new ArrayList<>()); // borra lo que quedó de la versión que permitía agregar a mano
+        } else {
+            fab.setOnClickListener(v -> showDialog(null));
+        }
 
         refresh();
     }
@@ -137,9 +143,9 @@ public class StockListFragment extends Fragment implements StockAdapter.Listener
     }
 
     /**
-     * Lista de compras: primero lo que falta en la alacena para las recetas programadas
-     * (plan semanal o programadas por el usuario, próximos 7 días; lo calcula el servidor)
-     * y después lo que el usuario agregó a mano (se guarda en el teléfono).
+     * Lista de compras: lo que falta en la alacena para las recetas programadas
+     * (plan semanal o programadas por el usuario, próximos 7 días). La calcula el servidor
+     * (lista_compras.php); el usuario no agrega artículos, solo los marca como comprados.
      */
     private void loadShopping() {
         com.sergio.proyectov1.api.ApiHelper.get(requireContext(), "lista_compras.php?id_usuario="
@@ -161,7 +167,6 @@ public class StockListFragment extends Fragment implements StockAdapter.Listener
             } catch (Exception e) {
                 error = e.getMessage() != null ? e.getMessage() : "No se pudo calcular la lista de compras";
             }
-            list.addAll(shoppingStore.load());
             show(list, list.isEmpty() ? error : null);
             if (error != null && !list.isEmpty()) Snackbar.make(requireView(), error, Snackbar.LENGTH_LONG).show();
         });
@@ -197,13 +202,6 @@ public class StockListFragment extends Fragment implements StockAdapter.Listener
         }
     }
 
-    /** Solo se guardan en el teléfono los artículos agregados a mano. */
-    private void saveManual() {
-        List<StockItem> manual = new ArrayList<>();
-        for (StockItem i : items) if (!i.isFromPlan()) manual.add(i);
-        shoppingStore.save(manual);
-    }
-
     private void show(List<StockItem> list, @Nullable String error) {
         items = new ArrayList<>(list);
         rv.setAdapter(new StockAdapter(items, shopping, this));
@@ -211,7 +209,7 @@ public class StockListFragment extends Fragment implements StockAdapter.Listener
         if (error != null) {
             empty.setText(error);
         } else {
-            empty.setText(shopping ? "No te falta nada para tus recetas programadas"
+            empty.setText(shopping ? "No te falta nada para tus recetas programadas de los próximos 7 días"
                     : "Aún no tienes ingredientes en la alacena");
         }
     }
@@ -347,20 +345,6 @@ public class StockListFragment extends Fragment implements StockAdapter.Listener
 
     private void save(@Nullable StockItem item, FormState state, double qty, String unit,
                       AlertDialog dialog, TextInputLayout tilUnit) {
-        if (shopping) {
-            if (item == null) {
-                shoppingStore.add(new StockItem(state.ingredientId, state.ingredientName, qty, unit));
-            } else {
-                item.setIngredientId(state.ingredientId);
-                item.setName(state.ingredientName);
-                item.setQuantity(qty);
-                item.setUnit(unit);
-                saveManual();
-            }
-            dialog.dismiss();
-            refresh();
-            return;
-        }
 
         // Alacena: el servidor valida y guarda
         dialog.getButton(AlertDialog.BUTTON_POSITIVE).setEnabled(false);
@@ -481,18 +465,6 @@ public class StockListFragment extends Fragment implements StockAdapter.Listener
 
     @Override
     public void onDelete(StockItem item) {
-        if (shopping) {
-            items.remove(item);
-            saveManual();
-            refresh();
-            Snackbar.make(requireView(), item.getName() + " eliminado", Snackbar.LENGTH_LONG)
-                    .setAction("Deshacer", v -> {
-                        shoppingStore.add(item);
-                        refresh();
-                    }).show();
-            return;
-        }
-
         pantryRepo.delete(item.getPantryId(), (success, message) -> {
             if (!isAdded()) return;
             refresh();
@@ -510,18 +482,11 @@ public class StockListFragment extends Fragment implements StockAdapter.Listener
 
     @Override
     public void onBought(StockItem item) {
-        if (item.getIngredientId() <= 0) {
-            rv.post(this::refresh);
-            Snackbar.make(requireView(), "Edita " + item.getName()
-                    + " y elige el ingrediente de la lista antes de pasarlo a la alacena", Snackbar.LENGTH_LONG).show();
-            return;
-        }
         // Solo se quita de la lista de compras si el servidor lo aceptó en la alacena
         pantryRepo.add(item.getIngredientId(), item.getQuantity(), item.getUnit(), (success, message) -> {
             if (!isAdded()) return;
             if (success) {
                 items.remove(item);
-                saveManual();
                 Snackbar.make(requireView(), item.getName() + " pasó a tu alacena", Snackbar.LENGTH_SHORT).show();
             } else {
                 Snackbar.make(requireView(), message, Snackbar.LENGTH_LONG).show();
